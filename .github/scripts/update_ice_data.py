@@ -89,6 +89,12 @@ def fetch_year(year: int) -> list[dict]:
     # utf-8-sig usuwa BOM (\ufeff) obecny w niektórych plikach ICE (np. 2026)
     content = r.content.decode("utf-8-sig")
     rows = list(csv.DictReader(StringIO(content)))
+    # Diagnostyka: kiedy ICE ostatnio ruszył plik i do kiedy sięgają w nim dane.
+    # Bez tego brak nowych raportów wygląda jak „Brak zmian" i nie da się
+    # odróżnić nieaktualnego źródła od błędu w skrypcie.
+    dates = [r.get("As_of_Date_In_Form_YYMMDD", "") for r in rows]
+    last = max((d for d in dates if d), default="-")
+    print(f"[ostatnia data w pliku: {last}, Last-Modified: {r.headers.get('Last-Modified', '-')}]", end=" ")
     print(f"{len(rows)} wierszy")
     return rows
 
