@@ -1594,10 +1594,12 @@
         cotSeries.forEach(s => {
             if (!s._ls) return;
             const srcData = s._ls.data();
+            const srcDates = srcData.map(d => d.time);
             const histData = [];
             for (let i = 0; i < srcData.length; i++) {
                 let diff = 0;
-                if (i > 0) diff = srcData[i].value - srcData[i - 1].value;
+                const ref = findRefIndex(srcDates, i, 7);
+                if (ref >= 0) diff = srcData[i].value - srcData[ref].value;
                 let cx = s.color;
                 if (cx.startsWith('#') && cx.length === 7) {
                     const r = parseInt(cx.slice(1, 3), 16);
@@ -1628,6 +1630,22 @@
 
         setupDeltaTooltip();
         syncChartsGroup();
+    }
+
+    // CFTC od 16.12.2026 publikuje COT dwa razy w tygodniu, więc „poprzedni wiersz"
+    // to już nie „tydzień temu". Zwraca indeks raportu najbliższego dacie sprzed
+    // `days` dni względem dates[i] (daty rosnąco) albo -1, gdy nie ma go w pobliżu.
+    function findRefIndex(dates, i, days) {
+        const DAY = 86400000, TOLERANCE = 10;
+        const target = Date.parse(dates[i]) - days * DAY;
+        let best = -1, bestDist = Infinity;
+        for (let j = i - 1; j >= 0; j--) {
+            const t = Date.parse(dates[j]);
+            const dist = Math.abs(t - target);
+            if (dist < bestDist) { best = j; bestDist = dist; }
+            if (t <= target) break;
+        }
+        return bestDist <= TOLERANCE * DAY ? best : -1;
     }
 
     function setupDeltaTooltip() {
@@ -2155,8 +2173,9 @@
 
         const data = getReportData(repMatch);
         const latest = data[data.length - 1];
-        const periodOffset = tablePeriod === 'ww' ? 1 : tablePeriod === 'mm' ? 4 : 52;
-        const prev = data.length > periodOffset ? data[data.length - 1 - periodOffset] : null;
+        const periodDays = tablePeriod === 'ww' ? 7 : tablePeriod === 'mm' ? 28 : 364;
+        const refIdx = findRefIndex(data.map(r => (r.report_date_as_yyyy_mm_dd || '').substring(0, 10)), data.length - 1, periodDays);
+        const prev = refIdx >= 0 ? data[refIdx] : null;
 
         // Show report date
         const latestDate = latest.report_date_as_yyyy_mm_dd ? latest.report_date_as_yyyy_mm_dd.substring(0, 10) : '—';
