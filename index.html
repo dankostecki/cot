@@ -117,6 +117,11 @@
                 <!-- Compact Controls Bar -->
                 <div class="chart-section-card">
                     <div class="compact-bar">
+                        <button id="view-sheet-btn" class="view-btn" aria-haspopup="dialog">
+                            <b data-t="Widok">Widok</b><span id="view-summary"></span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
+                        </button>
                         <div class="cbar-group">
                             <div class="cbar-toggle" id="report-type-toggle">
                                 <button class="cbar-btn active" data-type="legacy">Ogólny</button>
@@ -162,24 +167,6 @@
                                 <button class="range-btn" data-range="5Y">5Y</button>
                                 <button class="range-btn" data-range="YTD">YTD</button>
                                 <button class="range-btn" data-range="MAX">MAX</button>
-                            </div>
-                        </div>
-                        <div class="cbar-sep"></div>
-                        <div class="cbar-group" style="position:relative">
-                            <button class="cbar-btn" id="quick-filters-toggle"
-                                style="display:flex; align-items:center; gap:5px; font-weight:600;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2">
-                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                                </svg>
-                                Filtry
-                            </button>
-                            <div id="quick-filters-menu" class="st-menu dropdown-menu"
-                                style="display:none; position:absolute; top:calc(100% + 8px); right:0; width:220px; z-index:100;">
-                                <div class="st-menu-header"
-                                    style="padding: 10px 15px; font-size: 0.8rem; color: var(--tx-3); text-transform: uppercase;">
-                                    Szybkie filtry</div>
-                                <div id="qf-options" style="display: flex; flex-direction: column; padding: 5px;"></div>
                             </div>
                         </div>
                         <div class="cbar-sep"></div>
@@ -235,10 +222,15 @@
                     </div>
                 </div>
 
+                <!-- Grupy: podsumowanie i filtr -->
+                <div id="group-cards" class="group-cards"></div>
+
                 <!-- Chips row -->
                 <div class="chips-bar" id="series-chips">
                     <span class="chips-label">Widoczne serie:</span>
                 </div>
+
+                <div id="range-slot"></div>
 
                 <!-- Chart -->
                 <div class="chart-wrapper" style="position:relative;">
@@ -290,15 +282,6 @@
                 </div>
             </div>
 
-            <div class="section-card" id="market-composition" style="display:none">
-                <div class="section-header">
-                    <h3>Struktura Otwartych Pozycji</h3>
-                    <p class="section-hint">Procentowy rozkład otwartych pozycji pomiędzy grupami uczestników rynku.
-                        Pokazuje kto — i ile — trzyma aktywnych kontraktów po stronie długiej i krótkiej.</p>
-                </div>
-                <div class="pie-charts-grid" id="pie-charts-grid"></div>
-            </div>
-
             <div class="section-card" id="data-summary" style="display:none">
                 <div class="section-header">
                     <h3>Dane Liczbowe Pozycji</h3>
@@ -307,20 +290,46 @@
                 </div>
                 <div class="table-controls">
                     <div class="table-period-toggle">
-                        <span class="table-period-label">Zmiana względem:</span>
-                        <button class="period-btn active" data-period="ww">Poprzedniego tygodnia</button>
-                        <button class="period-btn" data-period="mm">Poprzedniego miesiąca</button>
-                        <button class="period-btn" data-period="yy">Poprzedniego roku</button>
+                        <span class="table-period-label">Zmiana za:</span>
+                        <button class="period-btn active" data-period="ww">Tydzień</button>
+                        <button class="period-btn" data-period="mm">Miesiąc</button>
+                        <button class="period-btn" data-period="yy">Rok</button>
                     </div>
                     <div id="table-date-range" class="table-date-range"></div>
                 </div>
                 <div id="table-container" style="overflow-x:auto"></div>
+            </div>
+
+            <div class="section-card" id="market-composition" style="display:none">
+                <div class="section-header">
+                    <h3>Struktura Otwartych Pozycji</h3>
+                    <p class="section-hint">Procentowy rozkład otwartych pozycji pomiędzy grupami uczestników rynku.
+                        Pokazuje kto — i ile — trzyma aktywnych kontraktów po stronie długiej i krótkiej.</p>
+                </div>
+                <div class="comp-bars" id="pie-charts-grid"></div>
             </div>
         </section>
     </main>
 
     <!-- ═══ DRAWER — Settings & Series ═══ -->
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <!-- Panel „Widok" (mobile) — przełączniki przenosi tu layoutControls() -->
+    <div class="drawer" id="view-sheet" role="dialog" aria-labelledby="view-sheet-title">
+        <div class="drawer-header">
+            <div class="drawer-header-bar">
+                <span class="drawer-title" id="view-sheet-title" data-t="Widok">Widok</span>
+                <button class="drawer-close" id="view-sheet-close" aria-label="Zamknij">✕</button>
+            </div>
+        </div>
+        <div class="drawer-panel active">
+            <div class="vs-row"><span class="spop-label">Raport</span><div class="vs-slot" data-slot="report"></div></div>
+            <div class="vs-row"><span class="spop-label">Dane</span><div class="vs-slot" data-slot="data"></div></div>
+            <div class="vs-row"><span class="spop-label">Pozycje</span><div class="vs-slot" data-slot="pos"></div></div>
+            <div class="vs-row"><span class="spop-label">Dodatkowo</span><div class="vs-slot" data-slot="extra"></div></div>
+            <div class="vs-row"><span class="spop-label">Serie (dotknij, by zmienić kolor lub oś)</span><div class="vs-slot" data-slot="series"></div></div>
+        </div>
+    </div>
+
     <div class="drawer" id="settings-drawer">
         <div class="drawer-header">
             <div class="drawer-header-bar">
