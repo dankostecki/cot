@@ -59,7 +59,7 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
                     <input type="text" id="instrument-search"
-                        placeholder="Szukaj instrumentu... (np. Gold, EUR, Bitcoin, Ropa, Pszenica)" autocomplete="off">
+                        placeholder="Szukaj instrumentu... (np. Złoto, EUR, Bitcoin, Ropa, Pszenica)" autocomplete="off">
                     <button id="clear-search" class="clear-btn" style="display:none">✕</button>
                 </div>
             </div>
@@ -118,7 +118,7 @@
                 <div class="chart-section-card">
                     <div class="compact-bar">
                         <button id="view-sheet-btn" class="view-btn" aria-haspopup="dialog">
-                            <b data-t="Widok">Widok</b><span id="view-summary"></span>
+                            <b>Widok</b><span id="view-summary"></span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2"><polyline points="6 9 12 15 18 9" /></svg>
                         </button>
@@ -131,16 +131,16 @@
                         <div class="cbar-sep"></div>
                         <div class="cbar-group">
                             <div class="cbar-toggle" id="data-type-toggle">
-                                <button class="cbar-btn active" data-dtype="fut">Futures</button>
-                                <button class="cbar-btn" data-dtype="com">Combined</button>
+                                <button class="cbar-btn active" data-dtype="fut">Terminowe</button>
+                                <button class="cbar-btn" data-dtype="com">Z opcjami</button>
                             </div>
                         </div>
                         <div class="cbar-sep"></div>
                         <div class="cbar-group">
                             <div class="cbar-toggle" id="position-type-toggle">
                                 <button class="cbar-btn active" data-pos="net">Netto</button>
-                                <button class="cbar-btn" data-pos="long">+ Long</button>
-                                <button class="cbar-btn" data-pos="short">+ Short</button>
+                                <button class="cbar-btn" data-pos="long">+ Długie</button>
+                                <button class="cbar-btn" data-pos="short">+ Krótkie</button>
                             </div>
                         </div>
                         <div class="cbar-sep"></div>
@@ -157,16 +157,16 @@
                         <div style="flex:1"></div>
                         <div class="cbar-group">
                             <button id="btn-toggle-delta" class="cbar-btn delta-btn">Zmiana t/t</button>
-                            <button id="btn-toggle-options" class="cbar-btn delta-btn">Wpływ Opcji</button>
+                            <button id="btn-toggle-options" class="cbar-btn delta-btn">Wpływ opcji</button>
                         </div>
                         <div class="cbar-sep"></div>
                         <div class="cbar-group">
                             <div class="cbar-range">
-                                <button class="range-btn" data-range="1Y">1Y</button>
-                                <button class="range-btn active" data-range="3Y">3Y</button>
-                                <button class="range-btn" data-range="5Y">5Y</button>
-                                <button class="range-btn" data-range="YTD">YTD</button>
-                                <button class="range-btn" data-range="MAX">MAX</button>
+                                <button class="range-btn" data-range="1Y">1R</button>
+                                <button class="range-btn active" data-range="3Y">3L</button>
+                                <button class="range-btn" data-range="5Y">5L</button>
+                                <button class="range-btn" data-range="YTD">Ten rok</button>
+                                <button class="range-btn" data-range="MAX">Maks.</button>
                             </div>
                         </div>
                         <div class="cbar-sep"></div>
@@ -202,7 +202,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <button class="cbar-gear-btn" id="fullscreen-btn" title="Pełny Ekran">
+                            <button class="cbar-gear-btn" id="fullscreen-btn" title="Pełny ekran">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2">
                                     <path
@@ -317,7 +317,7 @@
     <div class="drawer" id="view-sheet" role="dialog" aria-labelledby="view-sheet-title">
         <div class="drawer-header">
             <div class="drawer-header-bar">
-                <span class="drawer-title" id="view-sheet-title" data-t="Widok">Widok</span>
+                <span class="drawer-title" id="view-sheet-title">Widok</span>
                 <button class="drawer-close" id="view-sheet-close" aria-label="Zamknij">✕</button>
             </div>
         </div>
@@ -333,7 +333,7 @@
     <div class="drawer" id="settings-drawer">
         <div class="drawer-header">
             <div class="drawer-header-bar">
-                <span class="drawer-title">Ustawienia &amp; Serie</span>
+                <span class="drawer-title">Ustawienia i serie</span>
                 <button class="drawer-close" id="drawer-close"><svg width="14" height="14" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2.5">
                         <line x1="18" y1="6" x2="6" y2="18" />
@@ -384,8 +384,8 @@
             <div class="spop-section">
                 <div class="spop-label">Źródło danych</div>
                 <div class="cbar-toggle" id="add-series-source-toggle" style="margin-bottom:10px">
-                    <button class="cbar-btn active" data-src="fut">Futures Only</button>
-                    <button class="cbar-btn" data-src="com">Combined</button>
+                    <button class="cbar-btn active" data-src="fut">Tylko terminowe</button>
+                    <button class="cbar-btn" data-src="com">Z opcjami</button>
                 </div>
                 <div class="spop-label">Wybierz serię z tego instrumentu</div>
                 <select id="add-series-select" class="styled-select"></select>
@@ -394,7 +394,7 @@
                     <button class="axis-btn" data-axis="right">Prawa oś</button>
                 </div>
                 <div style="display:flex;gap:6px;margin-top:8px;">
-                    <button id="confirm-add-series" class="confirm-btn" data-pl="Dodaj serię" data-en="Add series">Dodaj
+                    <button id="confirm-add-series" class="confirm-btn">Dodaj
                         serię</button>
                     <button id="cancel-add-series" class="cancel-btn" style="display:none"></button>
                 </div>
@@ -411,7 +411,7 @@
                         <circle cx="11" cy="11" r="8" />
                         <line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
-                    <input type="text" id="cross-instr-search" placeholder="np. Gold, EUR, S&P..." autocomplete="off">
+                    <input type="text" id="cross-instr-search" placeholder="np. Złoto, EUR, S&amp;P..." autocomplete="off">
                 </div>
                 <div id="cross-instr-results" class="cross-results"></div>
             </div>
@@ -422,8 +422,8 @@
                     <button class="cross-axis-btn active" data-axis="left">Lewa oś</button>
                     <button class="cross-axis-btn" data-axis="right">Prawa oś</button>
                 </div>
-                <button id="confirm-cross-series" class="confirm-btn" style="margin-top:8px;" data-pl="Dodaj serię"
-                    data-en="Add series">Dodaj serię</button>
+                <button id="confirm-cross-series" class="confirm-btn" style="margin-top:8px;"
+                   >Dodaj serię</button>
             </div>
         </div>
     </div>
@@ -432,7 +432,7 @@
     <div class="drawer" id="global-settings-drawer">
         <div class="drawer-header">
             <div class="drawer-header-bar">
-                <span class="drawer-title" id="global-drawer-title" data-pl="Ustawienia Aplikacji">Ustawienia
+                <span class="drawer-title" id="global-drawer-title">Ustawienia
                     Aplikacji</span>
                 <button class="drawer-close" id="global-drawer-close"><svg width="14" height="14" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2.5">
@@ -443,14 +443,14 @@
         </div>
         <div class="drawer-panel active">
             <div class="spop-section">
-                <div class="spop-label" data-pl="Język / Language">Język / Language</div>
+                <div class="spop-label" >Język</div>
                 <div class="cbar-toggle" id="global-lang-toggle">
                     <button class="cbar-btn active" data-lang="pl">PL</button>
                     <button class="cbar-btn" data-lang="en">EN</button>
                 </div>
             </div>
             <div class="spop-section">
-                <div class="spop-label" id="global-theme-label" data-pl="Motyw">Motyw</div>
+                <div class="spop-label" id="global-theme-label">Motyw</div>
                 <div class="cbar-toggle" id="global-theme-toggle">
                     <button class="cbar-btn" data-theme="light">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -463,14 +463,14 @@
                             <line x1="1" y1="12" x2="3" y2="12" />
                             <line x1="21" y1="12" x2="23" y2="12" />
                         </svg>
-                        <span id="label-light" data-pl="Jasny">Jasny</span>
+                        <span id="label-light">Jasny</span>
                     </button>
                     <button class="cbar-btn" data-theme="dark">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" style="vertical-align:-2px;margin-right:2px">
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                         </svg>
-                        <span id="label-dark" data-pl="Ciemny">Ciemny</span>
+                        <span id="label-dark">Ciemny</span>
                     </button>
                 </div>
             </div>
