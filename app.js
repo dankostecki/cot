@@ -137,7 +137,7 @@
     // ── Report field definitions with human labels ──
     const SERIES = {
         legacy: {
-            tag: 'LEG', label: 'Ogólny (Legacy)', fields: [
+            tag: 'LEG', label: 'Raport ogólny', fields: [
                 { key: 'noncomm_positions_long_all', label: 'Duzi Spekulanci — Pozycje długie', g: 'Duzi Spekulanci', compGrp: 'NC', color: '#3b82f6' },
                 { key: 'noncomm_positions_short_all', label: 'Duzi Spekulanci — Pozycje krótkie', g: 'Duzi Spekulanci', compGrp: 'NC' },
                 { key: '_net_nc', label: 'Duzi Spekulanci — Pozycja netto', g: 'Duzi Spekulanci', comp: r => (N(r.noncomm_positions_long_all) - N(r.noncomm_positions_short_all)), color: '#3b82f6' },
@@ -147,31 +147,31 @@
                 { key: 'nonrept_positions_long_all', label: 'Drobni Spekulanci — Pozycje długie', g: 'Drobni Spekulanci', compGrp: 'Ulica', color: '#8b5cf6' },
                 { key: 'nonrept_positions_short_all', label: 'Drobni Spekulanci — Pozycje krótkie', g: 'Drobni Spekulanci', compGrp: 'Ulica' },
                 { key: '_net_nr', label: 'Drobni Spekulanci — Pozycja netto', g: 'Drobni Spekulanci', comp: r => (N(r.nonrept_positions_long_all) - N(r.nonrept_positions_short_all)), color: '#8b5cf6' },
-                { key: 'open_interest_all', label: 'Otwarte Pozycje (Open Interest)', g: 'Rynek Ogółem' }
+                { key: 'open_interest_all', label: 'Otwarte Pozycje', g: 'Rynek Ogółem' }
             ]
         },
         disaggregated: {
-            tag: 'DIS', label: 'Raport Szczegółowy (Disaggregated)', fields: [
+            tag: 'DIS', label: 'Raport szczegółowy', fields: [
                 { key: 'prod_merc_positions_long', label: 'Producenci i Handlarze — Pozycje długie', g: 'Producenci i Handlarze', compGrp: 'Producenci', color: '#f59e0b' },
                 { key: 'prod_merc_positions_short', label: 'Producenci i Handlarze — Pozycje krótkie', g: 'Producenci i Handlarze', compGrp: 'Producenci' },
                 { key: '_net_pm', label: 'Producenci i Handlarze — Pozycja netto', g: 'Producenci i Handlarze', comp: r => (N(r.prod_merc_positions_long) - N(r.prod_merc_positions_short)), color: '#f59e0b' },
-                { key: 'swap_positions_long_all', label: 'Dealerzy Swap — Pozycje długie', g: 'Dealerzy Swap (Banki)', compGrp: 'Dealers', color: '#10b981' },
-                { key: 'swap__positions_short_all', label: 'Dealerzy Swap — Pozycje krótkie', g: 'Dealerzy Swap (Banki)', compGrp: 'Dealers' },
-                { key: '_net_sw', label: 'Dealerzy Swap — Pozycja netto', g: 'Dealerzy Swap (Banki)', comp: r => (N(r.swap_positions_long_all) - N(r.swap__positions_short_all)), color: '#10b981' },
-                { key: 'm_money_positions_long_all', label: 'Fundusze Zarządzane — Pozycje długie', g: 'Fundusze Zarządzane (CTA/CTD)', compGrp: 'Fundusze', color: '#3b82f6' },
-                { key: 'm_money_positions_short_all', label: 'Fundusze Zarządzane — Pozycje krótkie', g: 'Fundusze Zarządzane (CTA/CTD)', compGrp: 'Fundusze' },
-                { key: '_net_mm', label: 'Fundusze Zarządzane — Pozycja netto', g: 'Fundusze Zarządzane (CTA/CTD)', comp: r => (N(r.m_money_positions_long_all) - N(r.m_money_positions_short_all)), color: '#3b82f6' },
+                { key: 'swap_positions_long_all', label: 'Dealerzy swapów — Pozycje długie', g: 'Dealerzy swapów (banki)', compGrp: 'Dealers', color: '#10b981' },
+                { key: 'swap__positions_short_all', label: 'Dealerzy swapów — Pozycje krótkie', g: 'Dealerzy swapów (banki)', compGrp: 'Dealers' },
+                { key: '_net_sw', label: 'Dealerzy swapów — Pozycja netto', g: 'Dealerzy swapów (banki)', comp: r => (N(r.swap_positions_long_all) - N(r.swap__positions_short_all)), color: '#10b981' },
+                { key: 'm_money_positions_long_all', label: 'Fundusze Zarządzane — Pozycje długie', g: 'Fundusze Zarządzane', compGrp: 'Fundusze', color: '#3b82f6' },
+                { key: 'm_money_positions_short_all', label: 'Fundusze Zarządzane — Pozycje krótkie', g: 'Fundusze Zarządzane', compGrp: 'Fundusze' },
+                { key: '_net_mm', label: 'Fundusze Zarządzane — Pozycja netto', g: 'Fundusze Zarządzane', comp: r => (N(r.m_money_positions_long_all) - N(r.m_money_positions_short_all)), color: '#3b82f6' },
                 { key: 'other_rept_positions_long', label: 'Pozostałe Duże Podmioty — Pozycje długie', g: 'Pozostałe Duże Podmioty', compGrp: 'Inne Podmioty', color: '#ec4899' },
                 { key: 'other_rept_positions_short', label: 'Pozostałe Duże Podmioty — Pozycje krótkie', g: 'Pozostałe Duże Podmioty', compGrp: 'Inne Podmioty' },
                 { key: '_net_or', label: 'Pozostałe Duże Podmioty — Pozycja netto', g: 'Pozostałe Duże Podmioty', comp: r => (N(r.other_rept_positions_long) - N(r.other_rept_positions_short)), color: '#ec4899' },
                 { key: 'nonrept_positions_long_all', label: 'Drobni Spekulanci — Pozycje długie', g: 'Drobni Spekulanci', compGrp: 'Ulica', color: '#8b5cf6' },
                 { key: 'nonrept_positions_short_all', label: 'Drobni Spekulanci — Pozycje krótkie', g: 'Drobni Spekulanci', compGrp: 'Ulica' },
                 { key: '_net_nrd', label: 'Drobni Spekulanci — Pozycja netto', g: 'Drobni Spekulanci', compGrp: 'Ulica', comp: r => (N(r.nonrept_positions_long_all) - N(r.nonrept_positions_short_all)), color: '#8b5cf6' },
-                { key: 'open_interest_all', label: 'Otwarte Pozycje (Open Interest)', g: 'Rynek Ogółem' }
+                { key: 'open_interest_all', label: 'Otwarte Pozycje', g: 'Rynek Ogółem' }
             ]
         },
         tff: {
-            tag: 'TFF', label: 'Raport Finansowy (TFF)', fields: [
+            tag: 'TFF', label: 'Raport finansowy', fields: [
                 { key: 'dealer_positions_long_all', label: 'Dealerzy i Pośrednicy — Pozycje długie', g: 'Dealerzy i Pośrednicy (Banki)', compGrp: 'Dealer/Bank', color: '#ef4444' },
                 { key: 'dealer_positions_short_all', label: 'Dealerzy i Pośrednicy — Pozycje krótkie', g: 'Dealerzy i Pośrednicy (Banki)', compGrp: 'Dealer/Bank' },
                 { key: '_net_dl', label: 'Dealerzy i Pośrednicy — Pozycja netto', g: 'Dealerzy i Pośrednicy (Banki)', comp: r => (N(r.dealer_positions_long_all) - N(r.dealer_positions_short_all)), color: '#ef4444' },
@@ -187,7 +187,7 @@
                 { key: 'nonrept_positions_long_all', label: 'Drobni Spekulanci — Pozycje długie', g: 'Drobni Spekulanci', compGrp: 'Ulica', color: '#8b5cf6' },
                 { key: 'nonrept_positions_short_all', label: 'Drobni Spekulanci — Pozycje krótkie', g: 'Drobni Spekulanci', compGrp: 'Ulica' },
                 { key: '_net_nrt', label: 'Drobni Spekulanci — Pozycja netto', g: 'Drobni Spekulanci', comp: r => (N(r.nonrept_positions_long_all) - N(r.nonrept_positions_short_all)), color: '#8b5cf6' },
-                { key: 'open_interest_all', label: 'Otwarte Pozycje (Open Interest)', g: 'Rynek Ogółem' },
+                { key: 'open_interest_all', label: 'Otwarte Pozycje', g: 'Rynek Ogółem' },
             ]
         },
         // Syntetyczny odpowiednik Legacy dla ICE Brent:
@@ -195,7 +195,7 @@
         // Comm = PMPU + Swap Dealers
         // Netto obliczane jako suma nett poszczególnych grup (MM_net + Other_net)
         ice_legacy: {
-            tag: 'SYN', label: 'Ogólny Syntetyczny (ICE)', isSynthetic: true,
+            tag: 'SYN', label: 'Raport ogólny (syntetyczny)', isSynthetic: true,
             syntheticNote: 'NC = Managed Money + Other Reportables | Commercial = PMPU + Swap Dealers',
             fields: [
                 // Non-Commercial (NC) = Managed Money + Other Reportables
@@ -216,7 +216,7 @@
                 { key: '_syn_co_net', label: 'Podmioty Komercyjne — Pozycja netto', g: 'Podmioty Komercyjne', color: '#10b981',
                   comp: r => (N(r.prod_merc_positions_long)  - N(r.prod_merc_positions_short))
                            + (N(r.swap_positions_long_all)   - N(r.swap__positions_short_all)) },
-                { key: 'open_interest_all', label: 'Otwarte Pozycje (Open Interest)', g: 'Rynek Ogółem' }
+                { key: 'open_interest_all', label: 'Otwarte Pozycje', g: 'Rynek Ogółem' }
             ]
         }
     };
@@ -296,8 +296,8 @@
     // ── Grupy uczestników: wybór serii i podsumowanie w jednym miejscu ──
     const GROUP_SHORT = {
         'Duzi Spekulanci': 'Duzi', 'Podmioty Komercyjne': 'Komercyjni', 'Drobni Spekulanci': 'Drobni',
-        'Producenci i Handlarze': 'Producenci', 'Dealerzy Swap (Banki)': 'Swap',
-        'Fundusze Zarządzane (CTA/CTD)': 'Fundusze', 'Pozostałe Duże Podmioty': 'Pozostali',
+        'Producenci i Handlarze': 'Producenci', 'Dealerzy swapów (banki)': 'Swapy',
+        'Fundusze Zarządzane': 'Fundusze', 'Pozostałe Duże Podmioty': 'Pozostali',
         'Dealerzy i Pośrednicy (Banki)': 'Dealerzy', 'Zarządzający Aktywami (Fundusze)': 'Zarządzający',
         'Fundusze Lewarowane': 'Lewarowane'
     };
@@ -389,11 +389,11 @@
         'Analiza przepływu kapitału (CFTC)': 'Capital Flow Analysis (CFTC)',
         // Compact bar
         'Ogólny': 'General', 'Szczegółowy': 'Detailed', 'Netto': 'Net',
-        'Zmiana t/t': 'WoW Change', 'Wpływ Opcji': 'Options Impact', 'Filtry': 'Filters',
+        'Zmiana t/t': 'WoW Change', 'Wpływ opcji': 'Options Impact',
         // Drawer
-        'Ustawienia & Serie': 'Settings & Series', 'Ustawienia': 'Settings',
+        'Ustawienia': 'Settings',
         'Dodaj serię': 'Add Series', 'Inny instrument': 'Other Instrument',
-        'Język / Language': 'Language',
+        'Język': 'Language', 'Motyw': 'Theme', 'Jasny': 'Light', 'Ciemny': 'Dark', 'Ustawienia Aplikacji': 'App Settings',
         'Jednostka pozycji': 'Position Unit', 'Liczba kontraktów': 'Contracts',
         'Wartość nominalna': 'Nominal Value', 'Skala osi': 'Scale',
         'Odwróć lewą ↕': 'Invert Left ↕', 'Odwróć prawą ↕': 'Invert Right ↕',
@@ -419,34 +419,17 @@
         'Porównanie:': 'Comparison:',
         'Brak danych z poprzedniego okresu': 'No prior period data',
         'Grupa uczestników': 'Participant Group',
-        'Pozycje długie (Long)': 'Long Positions',
-        'Pozycje krótkie (Short)': 'Short Positions',
-        'Pozycja netto (Net)': 'Net Position',
+        'Pozycja netto': 'Net Position',
         // Pie charts
         'Pozycje długie': 'Long Positions', 'Pozycje krótkie': 'Short Positions',
         'Łączny Open Interest': 'Total Open Interest', 'kontraktów': 'contracts',
         // Tooltips / charts
-        'Wpływ Opcji (COM − FUT)': 'Options Impact (COM − FUT)',
         'Proporcje 100%': '100% Stacked',
         // Chips
         'Widoczne serie:': 'Visible series:',
-        // Quick filters
-        'Wszystkie grupy (Reset)': 'All Groups (Reset)',
-        'Szybkie filtry': 'Quick Filters',
-        'Tylko Non-Commercial (Duzi)': 'Non-Commercial Only',
-        'Tylko Commercial (Komercyjni)': 'Commercial Only',
-        'Tylko Nonreportable (Drobni)': 'Nonreportable Only',
-        'Producenci i Dealerzy (PMPU)': 'Producers & Merchants (PMPU)',
-        'Dealerzy Swap (Swap)': 'Swap Dealers',
-        'Zarządzający Kapitałem (Money)': 'Managed Money',
-        'Inni Raportujący (Other)': 'Other Reportables',
-        'Dealer Intermediary': 'Dealer Intermediary',
-        'Zarządzający Majątkiem (Asset)': 'Asset Manager',
-        'Fundusze Lewarowane (Lev)': 'Leveraged Funds',
         // SERIES report labels
-        'Ogólny (Legacy)': 'General (Legacy)',
-        'Raport Szczegółowy (Disaggregated)': 'Disaggregated Report',
-        'Raport Finansowy (TFF)': 'Financial Report (TFF)',
+        'Raport ogólny': 'Legacy report', 'Raport szczegółowy': 'Disaggregated report',
+        'Raport finansowy': 'Financial report (TFF)', 'Raport ogólny (syntetyczny)': 'Legacy report (synthetic)',
         // SERIES fields – Legacy
         'Duzi Spekulanci — Pozycje długie': 'Non-Commercial — Long',
         'Duzi Spekulanci — Pozycje krótkie': 'Non-Commercial — Short',
@@ -457,7 +440,7 @@
         'Drobni Spekulanci — Pozycje długie': 'Nonreportable — Long',
         'Drobni Spekulanci — Pozycje krótkie': 'Nonreportable — Short',
         'Drobni Spekulanci — Pozycja netto': 'Nonreportable — Net',
-        'Otwarte Pozycje (Open Interest)': 'Open Interest',
+        'Otwarte Pozycje': 'Open Interest',
         // SERIES groups – Legacy
         'Duzi Spekulanci': 'Non-Commercials', 'Podmioty Komercyjne': 'Commercials',
         'Drobni Spekulanci': 'Nonreportable', 'Rynek Ogółem': 'Total Market',
@@ -465,9 +448,9 @@
         'Producenci i Handlarze — Pozycje długie': 'Producer/Merchant — Long',
         'Producenci i Handlarze — Pozycje krótkie': 'Producer/Merchant — Short',
         'Producenci i Handlarze — Pozycja netto': 'Producer/Merchant — Net',
-        'Dealerzy Swap — Pozycje długie': 'Swap Dealers — Long',
-        'Dealerzy Swap — Pozycje krótkie': 'Swap Dealers — Short',
-        'Dealerzy Swap — Pozycja netto': 'Swap Dealers — Net',
+        'Dealerzy swapów — Pozycje długie': 'Swap Dealers — Long',
+        'Dealerzy swapów — Pozycje krótkie': 'Swap Dealers — Short',
+        'Dealerzy swapów — Pozycja netto': 'Swap Dealers — Net',
         'Fundusze Zarządzane — Pozycje długie': 'Managed Money — Long',
         'Fundusze Zarządzane — Pozycje krótkie': 'Managed Money — Short',
         'Fundusze Zarządzane — Pozycja netto': 'Managed Money — Net',
@@ -476,8 +459,8 @@
         'Pozostałe Duże Podmioty — Pozycja netto': 'Other Reportables — Net',
         // SERIES groups – Disaggregated
         'Producenci i Handlarze': 'Producer/Merchant',
-        'Dealerzy Swap (Banki)': 'Swap Dealers',
-        'Fundusze Zarządzane (CTA/CTD)': 'Managed Money',
+        'Dealerzy swapów (banki)': 'Swap Dealers',
+        'Fundusze Zarządzane': 'Managed Money',
         'Pozostałe Duże Podmioty': 'Other Reportables',
         // SERIES fields – TFF
         'Dealerzy i Pośrednicy — Pozycje długie': 'Dealer Intermediary — Long',
@@ -513,8 +496,31 @@
         'Brak wyników': 'No results',
         'Wybierz serię do dodania...': 'Select a series to add...',
         'Wybierz serię...': 'Select a series...',
-        'ICE publikuje wyłącznie raport Disaggregated': 'ICE only publishes Disaggregated reports',
-        'Lewa': 'Left', 'Prawa': 'Right',
+        'Lewa': 'Left', 'Prawa': 'Right', 'Oś wykresu': 'Chart axis', 'Kolor linii': 'Line color',
+        'P': 'R', 'Kliknij, aby edytować': 'Click to edit', 'Pokaż/ukryj': 'Show/hide', 'Usuń': 'Remove',
+        // Przełączniki i zakresy
+        'Terminowe': 'Futures', 'Z opcjami': 'Combined', '+ Długie': '+ Long', '+ Krótkie': '+ Short',
+        'Tylko terminowe': 'Futures only', '1R': '1Y', '3L': '3Y', '5L': '5Y', 'Ten rok': 'YTD', 'Maks.': 'MAX',
+        'Swapy': 'Swaps', 'Ogól.': 'LEG', 'Szczeg.': 'DIS', 'Finans.': 'TFF', '[z opcjami] ': '[COM] ',
+        'Cena': 'Price', 'Cena {x} (Yahoo)': '{x} price (Yahoo)', 'Syntetyczny': 'Synthetic',
+        'Dane syntetyczne: duzi = fundusze i pozostali, komercyjni = producenci i dealerzy swapów': 'Synthetic data: non-commercial = managed money + other, commercial = producers + swap dealers',
+        'ICE publikuje wyłącznie raport szczegółowy': 'ICE only publishes the disaggregated report',
+        // Eksport
+        'Pobierz': 'Download', 'Udostępnij': 'Share', 'Zrzut ekranu': 'Screenshot', 'jak widać': 'as shown',
+        'Pobierz obrazek wykresu': 'Download chart image', 'Generowanie obrazka…': 'Generating image…',
+        'Źródło:': 'Source:', 'wygenerowano': 'generated',
+        'Brak wykresu do zapisania.': 'There is no chart to save.', 'Nie udało się zapisać obrazka wykresu.': 'Could not save the chart image.',
+        // Podpowiedzi i opisy
+        'Pełny ekran': 'Full screen', 'Wyjdź z pełnego ekranu': 'Exit full screen', 'Ustawienia i serie': 'Settings and series',
+        'Ustawienia aplikacji': 'App settings', 'Ustawienia (Język / Motyw)': 'Settings (language / theme)', 'Powrót': 'Back', 'Zamknij': 'Close',
+        'Dodaj do ulubionych': 'Add to favorites', 'Odwróć lewą oś': 'Invert left axis', 'Odwróć prawą oś': 'Invert right axis',
+        'np. Złoto, EUR, S&P...': 'e.g. Gold, EUR, S&P...',
+        'Szukaj instrumentu... (np. Złoto, EUR, Bitcoin, Ropa, Pszenica)': 'Search instrument... (e.g. Gold, EUR, Bitcoin, Oil, Wheat)',
+        'Procentowy rozkład otwartych pozycji pomiędzy grupami uczestników rynku. Pokazuje kto — i ile — trzyma aktywnych kontraktów po stronie długiej i krótkiej.': 'Share of open positions held by each group of market participants, on the long and the short side.',
+        'Wolumeny otwartych pozycji dla każdej grupy uczestników wraz ze zmianami względem poprzedniego okresu. Kolor zielony oznacza napływ kapitału, czerwony — jego odpływ.': 'Open positions of each participant group and their change over the selected period. Green means an increase, red a decrease.',
+        'Panel COT': 'COT Dashboard', 'Panel COT — Analiza Pozycjonowania CFTC': 'COT Dashboard — CFTC Positioning Analysis',
+        'Błąd biblioteki': 'Library error', 'Nie wczytano biblioteki wykresów. Sprawdź połączenie z internetem.': 'The chart library did not load. Check your internet connection.',
+        'Nie udało się pobrać ceny z Yahoo Finance dla:': 'Could not load the Yahoo Finance price for:', 'Nie udało się pobrać danych dla:': 'Could not load data for:',
     };
 
     let currentLang = (() => {
@@ -524,6 +530,52 @@
     })();
     function t(s) { return (currentLang === 'en' && EN[s]) ? EN[s] : s; }
 
+    const locale = () => currentLang === 'en' ? 'en-US' : 'pl-PL';
+
+    // Polskie nazwy najważniejszych rynków; pozostałe zachowują oficjalną nazwę z CFTC
+    const PL_NAMES = {
+        'AUSTRALIAN DOLLAR': 'Dolar australijski', 'BRITISH POUND': 'Funt brytyjski', 'BRITISH POUND/JPN YEN XRATE': 'Funt / jen japoński',
+        'CANADIAN DOLLAR': 'Dolar kanadyjski', 'EURO FX': 'Euro', 'EURO FX/BRITISH POUND - SMALL': 'Euro / funt (mały)', 'EURO FX/BRITISH POUND XRATE': 'Euro / funt',
+        'EURO FX/JAPANESE YEN - SMALL': 'Euro / jen (mały)', 'EURO FX/JAPANESE YEN XRATE': 'Euro / jen', 'EURO FX/NORWEGIAN KRONE XRATE': 'Euro / korona norweska',
+        'EURO FX/SWEDISH KRONA - SMALL': 'Euro / korona szwedzka (mały)', 'EURO FX/SWISS FRANC - SMALL': 'Euro / frank (mały)', 'JAPANESE YEN': 'Jen japoński',
+        'JAPANESE YEN-DORMANT': 'Jen japoński (nieaktywny)', 'SWISS FRANC': 'Frank szwajcarski', 'SWISS FRANC/JAPANESE YEN XRATE': 'Frank / jen japoński',
+        'USD INDEX': 'Indeks dolara', 'NZ DOLLAR': 'Dolar nowozelandzki', 'MEXICAN PESO': 'Peso meksykańskie', 'BRAZILIAN REAL': 'Real brazylijski', 'SO AFRICAN RAND': 'Rand południowoafrykański',
+        'E-MINI CRUDE OIL, LIGHT SWEET': 'Ropa WTI E-mini', 'E-MINI NATURAL GAS': 'Gaz ziemny E-mini', 'MICRO E-MINI NASDAQ-100 INDEX': 'Nasdaq-100 Micro E-mini',
+        'MICRO E-MINI RUSSELL 2000 INDX': 'Russell 2000 Micro E-mini', 'MICRO E-MINI S&P 500 INDEX': 'S&P 500 Micro E-mini', 'E-MINI S&P 500': 'S&P 500 E-mini', 'NASDAQ MINI': 'Nasdaq-100 E-mini',
+        'NASDAQ-100 CONSOLIDATED': 'Nasdaq-100 (łącznie)', 'S&P 500 CONSOLIDATED': 'S&P 500 (łącznie)', 'DJIA CONSOLIDATED': 'Dow Jones (łącznie)', 'NASDAQ-100 STOCK INDEX': 'Nasdaq-100 (indeks)', 'RUSSELL 2000 ANNUAL DIVIDEND': 'Russell 2000 (dywidendy)',
+        'RUSSELL 2000 MINI INDEX FUTURE': 'Russell 2000 Mini', 'RUSSELL E-MINI': 'Russell 2000 E-mini', 'RUSSELL 2000 STOCK INDEX': 'Russell 2000 (indeks)', 'S&P 500 STOCK INDEX': 'S&P 500 (indeks)', 'VIX FUTURES': 'VIX (indeks zmienności)',
+        'BITCOIN CASH PERP STYLE': 'Bitcoin Cash (bezterminowy)', 'BITCOIN-USD': 'Bitcoin / dolar', 'ETHER CASH SETTLED': 'Ether', 'MICRO BITCOIN': 'Bitcoin (mikro)', 'MICRO ETHER': 'Ether (mikro)', 'BITCOIN': 'Bitcoin',
+        'NANO BITCOIN': 'Bitcoin (nano)', 'NANO BITCOIN PERP STYLE': 'Bitcoin (nano, bezterminowy)', 'NANO ETHER': 'Ether (nano)', 'NANO ETHER PERP STYLE': 'Ether (nano, bezterminowy)', 'PAX GOLD PERP STYLE': 'Pax Gold (bezterminowy)',
+        'UST 10Y NOTE': 'Obligacje USA 10-letnie', 'UST 2Y NOTE': 'Obligacje USA 2-letnie', 'UST 5Y NOTE': 'Obligacje USA 5-letnie', 'UST BOND': 'Obligacje USA 30-letnie', 'ULTRA UST BOND': 'Obligacje USA 30-letnie Ultra', 'ULTRA UST 10Y': 'Obligacje USA 10-letnie Ultra', 'FED FUNDS': 'Stopa funduszy federalnych',
+        'ALBERTA NATURAL GAS': 'Gaz ziemny Alberta', 'BRENT LAST DAY': 'Ropa Brent (ostatni dzień)', 'CRUDE OIL, BRENT': 'Ropa Brent', 'CRUDE OIL, LIGHT SWEET-WTI': 'Ropa WTI', 'CRUDE OIL, SOUR': 'Ropa kwaśna',
+        'DUBAI CRUDE OIL CALENDAR': 'Ropa Dubai (kalendarzowy)', 'GASOLINE RBOB': 'Benzyna RBOB', 'NY HARBOR ULSD': 'Olej opałowy / diesel ULSD', 'NAT GAS ICE LD1': 'Gaz ziemny ICE LD1', 'NAT GAS NYME': 'Gaz ziemny NYMEX', 'NATURAL GAS': 'Gaz ziemny',
+        'NATURAL GAS INDEX: EP SAN JUAN': 'Gaz ziemny, indeks San Juan', 'OMAN CRUDE OIL': 'Ropa Oman', 'WTI CRUDE OIL 1ST LINE': 'Ropa WTI (najbliższa seria)', 'WTI CRUDE OIL FINANCIAL': 'Ropa WTI (rozliczenie pieniężne)', 'WTI FINANCIAL CRUDE OIL': 'Ropa WTI (kalendarzowy)', 'WTI-PHYSICAL': 'Ropa WTI (z dostawą)',
+        '1000 TROY OUNCE SILVER': 'Srebro, 1000 uncji', 'COPPER': 'Miedź', 'COPPER- #1': 'Miedź nr 1', 'GOLD': 'Złoto', 'GOLD -1 TROY OUNCE': 'Złoto, 1 uncja', 'GOLD, 100 TROY OZ': 'Złoto, 100 uncji', 'GOLD, 100 TROY OZ - OLD': 'Złoto, 100 uncji (dawny)',
+        'MICRO COPPER': 'Miedź (mikro)', 'MICRO GOLD': 'Złoto (mikro)', 'MICRO SILVER': 'Srebro (mikro)', 'PALLADIUM': 'Pallad', 'PLATINUM': 'Platyna', 'SILVER': 'Srebro', 'SILVER - 50 TROY OUNCE': 'Srebro, 50 uncji', 'SILVER, 5000 TROY OZ': 'Srebro, 5000 uncji',
+        'BLACK SEA WHEAT FINANCIAL': 'Pszenica czarnomorska', 'CORN': 'Kukurydza', 'CORN IN 1000 BUSHELS': 'Kukurydza (1000 buszli)', 'HARD AMBER DURUM WHEAT': 'Pszenica durum', 'HIGH FRUCTOSE CORN SYRUP- 55%': 'Syrop kukurydziany 55%', 'IOWA CORN YIELD INSURANCE': 'Plony kukurydzy Iowa (ubezpieczenie)',
+        'MINI CORN': 'Kukurydza (mini)', 'SOYBEAN MEAL': 'Śruta sojowa', 'SOYBEAN OIL': 'Olej sojowy', 'US CORN YIELD INSURANCE': 'Plony kukurydzy USA (ubezpieczenie)', 'WHEAT': 'Pszenica', 'WHEAT IN 1000 BUSHELS': 'Pszenica (1000 buszli)', 'WHEAT-HRSPRING': 'Pszenica jara twarda', 'WHEAT-HRW': 'Pszenica ozima twarda', 'WHEAT-SRW': 'Pszenica ozima miękka',
+        'WHITE WHEAT': 'Pszenica biała', 'WHITE WHEAT-OLD': 'Pszenica biała (dawny)', 'OATS': 'Owies', 'ROUGH RICE': 'Ryż', 'CANOLA': 'Rzepak canola', 'COCOA': 'Kakao', 'COFFEE C': 'Kawa', 'COTTON NO. 2': 'Bawełna', 'FRZN CONCENTRATED ORANGE JUICE': 'Sok pomarańczowy', 'LUMBER': 'Drewno', 'RANDOM LENGTH LUMBER': 'Drewno (różne długości)', 'SUGAR NO. 11': 'Cukier nr 11',
+        'CME MILK IV': 'Mleko klasy IV', 'MILK, CLASS III': 'Mleko klasy III', 'FEEDER CATTLE': 'Bydło opasowe', 'FRESH PORK BELLIES': 'Boczek świeży', 'LEAN HOGS': 'Trzoda chlewna', 'LIVE CATTLE': 'Bydło żywe', 'MINI SOYBEANS': 'Soja (mini)', 'SOYBEANS': 'Soja', 'SOYBEANS IN 1000 BUSHELS': 'Soja (1000 buszli)',
+        'ICE BRENT CRUDE FUTURES': 'Ropa Brent ICE', 'ICE GASOIL FUTURES': 'Olej napędowy ICE Gasoil', 'ICE DUBAI 1ST LINE FUTURES': 'Ropa Dubai ICE', 'ICE WHITE SUGAR FUTURES': 'Cukier biały ICE', 'ICE COCOA FUTURES': 'Kakao ICE', 'ICE ROBUSTA COFFEE FUTURES': 'Kawa robusta ICE', 'ICE WHEAT FUTURES': 'Pszenica ICE'
+    };
+    const instName = i => (currentLang === 'pl' && PL_NAMES[i.name.toUpperCase()]) || i.name;
+    const sortInstruments = () => instruments.sort((a, b) => instName(a).localeCompare(instName(b), locale()));
+
+    // „(CONTRACTS OF 100 TROY OUNCES)” → „100 uncji trojańskich”. Nietypowe zapisy
+    // zostają w oryginale, żeby nie mieszać języków w jednej jednostce.
+    const UNIT_PL = [
+        [/^\(?contracts? of\s*/i, ''], [/\)$/, ''], [/troy ounces?/i, 'uncji trojańskich'], [/metric\s+ton(ne)?s/i, 'ton'], [/short tons/i, 'ton amerykańskich'],
+        [/mmbtu'?s?/i, 'mln BTU'], [/barrels/i, 'baryłek'], [/gallons/i, 'galonów'], [/pounds/i, 'funtów'], [/bushels/i, 'buszli'], [/kilograms/i, 'kg'], [/\beuros\b/i, 'euro'], [/(\d),(?=\d{3})/g, '$1\u00a0'],
+        [/face value/i, 'wartości nominalnej'], [/\bindex\b/i, 'indeks'], [/\bcontract\b/i, 'kontrakt'], [/\bannual dividend\b/i, 'dywidenda']
+    ];
+    function unitText(u) {
+        if (currentLang !== 'pl' || !u) return u;
+        const out = UNIT_PL.reduce((s, [re, to]) => s.replace(re, to), u).replace(/^\(/, '').trim();
+        const known = new Set(UNIT_PL.flatMap(x => x[1].toLowerCase().split(' ')).concat(['x', 's&p', 'djia', 'nasdaq', 'mwh', 'mw']));
+        const words = out.toLowerCase().match(/[\p{L}&]{2,}/gu) || [];
+        return words.every(w => known.has(w) || (w.length === 3 && new RegExp('\\b' + w.toUpperCase() + '\\b').test(u))) ? out : u;
+    }
+
     function setLang(lang) {
         currentLang = lang;
         localStorage.setItem('cot-lang', lang);
@@ -532,11 +584,13 @@
         history.replaceState({}, '', url);
         $$('#lang-toggle .cbar-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
         applyI18n();
+        sortInstruments();
         // Re-render dynamic parts after language switch
         if (typeof renderCats === 'function') renderCats();
         if (typeof renderGrid === 'function') renderGrid(false);
         if (typeof renderChips === 'function') renderChips();
-        if (currentInst) {
+        if (currentInst && el.chartView.classList.contains('active')) {
+            renderInstHeader();
             if (typeof populateAddSelect === 'function') populateAddSelect();
             renderGroupCards();
             if (typeof renderReportingTable === 'function') renderReportingTable();
@@ -545,62 +599,31 @@
         }
     }
 
+    // Teksty wpisane w HTML zbieramy raz, zanim cokolwiek je podmieni. Każdy, który
+    // ma tłumaczenie, zmienia się potem razem z językiem — bez osobnej listy selektorów.
+    const staticI18n = [];
+    (function collectStatic() {
+        const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const n = walker.currentNode, key = norm(n.nodeValue);
+            if (EN[key]) staticI18n.push(() => { n.nodeValue = (/^\s/.test(n.nodeValue) ? ' ' : '') + t(key) + (/\s$/.test(n.nodeValue) ? ' ' : ''); });
+        }
+        ['title', 'aria-label', 'placeholder'].forEach(attr => document.querySelectorAll('[' + attr + ']').forEach(e => {
+            const key = norm(e.getAttribute(attr));
+            if (EN[key]) staticI18n.push(() => e.setAttribute(attr, t(key)));
+        }));
+    })();
+
     function applyI18n() {
-        try {
-            const set = (sel, key) => { const e = document.querySelector(sel); if (e) e.textContent = t(key); };
-            // Compact bar buttons
-            set('#report-type-toggle .cbar-btn[data-type="legacy"]', 'Ogólny');
-            set('#report-type-toggle .cbar-btn[data-type="detailed"]', 'Szczegółowy');
-            set('#position-type-toggle .cbar-btn[data-pos="net"]', 'Netto');
-            set('#btn-toggle-delta', 'Zmiana t/t');
-            set('#btn-toggle-options', 'Wpływ Opcji');
-            // Drawer
-            set('.drawer-title', 'Ustawienia & Serie');
-            $$('.drawer-tab').forEach(tab => {
-                const m = { settings: 'Ustawienia', same: 'Dodaj serię', other: 'Inny instrument' };
-                const key = m[tab.dataset.dtab];
-                if (!key) return;
-                let tn = tab.lastChild;
-                while (tn && tn.nodeType !== 3) tn = tn.previousSibling;
-                if (tn) tn.textContent = ' ' + t(key);
-            });
-            $$('.confirm-btn').forEach(btn => {
-                const textPl = btn.dataset.pl;
-                const textEn = btn.dataset.en;
-                if (textPl && textEn) {
-                    btn.textContent = currentLang === 'en' ? textEn : textPl;
-                }
-            });
-            $$('.spop-label').forEach(el => { const tr = EN[el.textContent.trim()]; if (tr) el.textContent = currentLang === 'en' ? tr : el.dataset.pl || el.textContent; });
-            // Store PL text on first call for round-trip
-            $$('.spop-label').forEach(el => { if (!el.dataset.pl) el.dataset.pl = el.textContent; el.textContent = t(el.dataset.pl); });
-            set('#val-mul-1', 'Liczba kontraktów');
-            const mulBtn = $('#val-mul-size'); if (mulBtn) { const sp = mulBtn.querySelector('#mul-label'); mulBtn.textContent = t('Wartość nominalna') + ' '; if (sp) mulBtn.appendChild(sp); }
-            set('#btn-invert-1', 'Odwróć lewą ↕');
-            set('#btn-invert-2', 'Odwróć prawą ↕');
-            $$('.axis-btn').forEach(b => { const m = { left: 'Lewa oś', right: 'Prawa oś' }; if (m[b.dataset.axis]) b.textContent = t(m[b.dataset.axis]); });
-            $$('.cross-axis-btn').forEach(b => { const m = { left: 'Lewa oś', right: 'Prawa oś' }; if (m[b.dataset.axis]) b.textContent = t(m[b.dataset.axis]); });
-            // Source toggles
-            $$('#add-series-source-toggle .cbar-btn').forEach(b => { if (b.dataset.src === 'fut') b.textContent = t('Futures Only'); if (b.dataset.src === 'com') b.textContent = t('Combined'); });
-            // Section headers
-            set('#market-composition .section-header h3', 'Struktura Otwartych Pozycji');
-            set('#data-summary .section-header h3', 'Dane Liczbowe Pozycji');
-            // Period toggle
-            set('.table-period-label', 'Zmiana za:');
-            $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
-            $$('.period-btn').forEach(b => { const m = { ww: 'Tydzień', mm: 'Miesiąc', yy: 'Rok' }; if (m[b.dataset.period]) b.textContent = t(m[b.dataset.period]); });
-            // Search placeholder
-            if (el.search) el.search.placeholder = currentLang === 'en'
-                ? 'Search instrument... (e.g. Gold, EUR, Bitcoin, Oil, Wheat)'
-                : 'Szukaj instrumentu... (np. Gold, EUR, Bitcoin, Ropa, Pszenica)';
-            // Header subtitle
-            set('.subtitle', 'Analiza przepływu kapitału (CFTC)');
-            // Footer
-            const foot = document.querySelector('#app-footer p');
-            if (foot) foot.innerHTML = currentLang === 'en'
-                ? `Data from CFTC public registry: <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">Commitments of Traders</a> via Socrata API · For analytical and educational purposes only`
-                : `Dane pochodzą z rejestru otwartych pozycji CFTC: <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">Commitments of Traders</a> dostępnego przez API Socrata · Wyłącznie do celów analitycznych i edukacyjnych`;
-        } catch (e) { console.warn('applyI18n error:', e); }
+        document.documentElement.lang = currentLang;
+        document.title = t('Panel COT — Analiza Pozycjonowania CFTC');
+        staticI18n.forEach(apply => apply());
+        const link = txt => `<a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">${txt}</a>`;
+        document.querySelector('#app-footer p').innerHTML = currentLang === 'en'
+            ? `Data from the CFTC public registry: ${link('Commitments of Traders')} via the Socrata API · For analytical and educational purposes only`
+            : `Dane pochodzą z ${link('rejestru otwartych pozycji CFTC')}, pobierane przez API Socrata · Wyłącznie do celów analitycznych i edukacyjnych`;
+        updateViewSummary();
     }
 
     // ── State ──
@@ -690,7 +713,9 @@
         composition: $('#market-composition'), pieGrid: $('#pie-charts-grid'),
         settingsToggle: $('#settings-toggle'),
         drawer: $('#settings-drawer'), drawerBackdrop: $('#drawer-backdrop'), drawerClose: $('#drawer-close'),
-        drawerTabs: $$('.drawer-tab'), drawerPanels: $$('.drawer-panel'),
+        drawerTabs: $$('.drawer-tab'),
+        // tylko panele tej szuflady — inaczej jej zakładki chowały też treść „Widoku” i ustawień aplikacji
+        drawerPanels: $$('#settings-drawer .drawer-panel'),
         crossSearch: $('#cross-instr-search'), crossResults: $('#cross-instr-results'),
         crossSection: $('#cross-series-section'), crossInstrName: $('#cross-instr-name'),
         crossSelect: $('#cross-series-select'), confirmCross: $('#confirm-cross-series'),
@@ -757,6 +782,7 @@
     // Load instruments
     // ============================================
     async function loadAll() {
+        applyI18n();
         el.grid.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>${t('Pobieranie bazy rynków z CFTC...')}</p></div>`;
         const sel = 'cftc_contract_market_code,contract_market_name,market_and_exchange_names,commodity_group_name,commodity_subgroup_name,commodity_name,futonly_or_combined,contract_units';
         const qWhere = `futonly_or_combined='FutOnly'`;
@@ -811,11 +837,10 @@
         });
 
         instruments.forEach(i => { i.isPop = isPopular(i); });
-        instruments.sort((a, b) => a.name.localeCompare(b.name));
+        sortInstruments();
 
         renderCats();
         renderGrid();
-        try { applyI18n(); } catch (e) { console.warn('i18n init error:', e); }
     }
 
     function classify(text) {
@@ -920,7 +945,7 @@
         let list = instruments;
 
         if (q) {
-            list = list.filter(i => (i.name + ' ' + i.exchange).toLowerCase().includes(q));
+            list = list.filter(i => (i.name + ' ' + instName(i) + ' ' + i.exchange).toLowerCase().includes(q));
         } else {
             if (currentCat === 'favorites') {
                 list = list.filter(i => isFav(i.code));
@@ -932,7 +957,7 @@
         }
 
         if (list.length === 0) {
-            el.grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>Nie znaleziono instrumentów.</p></div>';
+            el.grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>' + t('Nie znaleziono instrumentów.') + '</p></div>';
             return;
         }
 
@@ -973,18 +998,18 @@
                     ? '<span class="mini-badge ice">ICE</span>'
                     : Object.keys(i.reports).map(r => {
                         const cls = r === 'legacy' ? 'leg' : r === 'disaggregated' ? 'dis' : 'tff';
-                        const lbl = r === 'legacy' ? 'LEG' : r === 'disaggregated' ? 'DIS' : 'TFF';
+                        const lbl = t(r === 'legacy' ? 'Ogól.' : r === 'disaggregated' ? 'Szczeg.' : 'Finans.');
                         return `<span class="mini-badge ${cls}">${lbl}</span>`;
                     }).join('');
 
                 return `<div class="instrument-card instrument-item ${animate ? 'animate-in' : ''}" data-code="${i.code}" tabindex="0">
                     <div class="card-icon" style="color:var(--tx-2); width:20px; height:20px;">${iconStr}</div>
                     <div class="card-body">
-                        <div class="card-name">${esc(i.name)}</div>
+                        <div class="card-name">${esc(instName(i))}</div>
                         <div class="card-exchange">${esc(i.exchange)}</div>
                         <div class="card-badges">${badges}</div>
                     </div>
-                    <button class="fav-star fav-btn ${isFav(i.code) ? 'active' : ''}" data-code="${i.code}" aria-label="Toggle favorite">
+                    <button class="fav-star fav-btn ${isFav(i.code) ? 'active' : ''}" data-code="${i.code}" aria-label="${t('Dodaj do ulubionych')}">
                         <svg viewBox="0 0 24 24" fill="${isFav(i.code) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </button>
                 </div>`;
@@ -997,7 +1022,7 @@
             if (favPop.length) {
                 html += `<div class="pop-cat-block" style="margin-bottom: var(--sp-2xl); border-color: var(--amber);">
                     <h2 class="pop-cat-title" style="background: rgba(245, 158, 11, 0.05); color: var(--amber);">
-                        <span>⭐ Ulubione</span>
+                        <span>⭐ ${t('Ulubione')}</span>
                     </h2>
                     <div class="accordion-body"><div class="accordion-inner">
                     <div class="popular-columns" style="padding: var(--sp-md); gap: var(--sp-md);">`;
@@ -1013,8 +1038,8 @@
                             <ul class="pop-list">
                                 ${items.map(i => `
                                     <li class="instrument-item ${animate ? 'animate-in' : ''}" data-code="${i.code}" tabindex="0">
-                                        <span style="flex:1;min-width:0;"><span style="font-weight:600;display:block;">${esc(i.name)}</span>${i.exchange ? `<span class="pop-item-sub">${esc(i.exchange)}</span>` : ''}</span>
-                                        <button class="fav-btn active" data-code="${i.code}" aria-label="Toggle favorite" style="position:static;opacity:1;padding:0;flex-shrink:0;">
+                                        <span style="flex:1;min-width:0;"><span style="font-weight:600;display:block;">${esc(instName(i))}</span>${i.exchange ? `<span class="pop-item-sub">${esc(i.exchange)}</span>` : ''}</span>
+                                        <button class="fav-btn active" data-code="${i.code}" aria-label="${t('Dodaj do ulubionych')}" style="position:static;opacity:1;padding:0;flex-shrink:0;">
                                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                         </button>
                                     </li>
@@ -1038,8 +1063,8 @@
                         <ul class="pop-list">
                             ${items.map(i => `
                                 <li class="instrument-item ${animate ? 'animate-in' : ''}" data-code="${i.code}" tabindex="0">
-                                    <span style="flex:1;min-width:0;"><span style="font-weight:600;display:block;">${esc(i.name)}</span>${i.exchange ? `<span class="pop-item-sub">${esc(i.exchange)}</span>` : ''}</span>
-                                    <button class="fav-btn ${isFav(i.code) ? 'active' : ''}" data-code="${i.code}" aria-label="Toggle favorite" style="position:static;opacity:1;padding:0;flex-shrink:0;">
+                                    <span style="flex:1;min-width:0;"><span style="font-weight:600;display:block;">${esc(instName(i))}</span>${i.exchange ? `<span class="pop-item-sub">${esc(i.exchange)}</span>` : ''}</span>
+                                    <button class="fav-btn ${isFav(i.code) ? 'active' : ''}" data-code="${i.code}" aria-label="${t('Dodaj do ulubionych')}" style="position:static;opacity:1;padding:0;flex-shrink:0;">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav(i.code) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                     </button>
                                 </li>
@@ -1191,8 +1216,7 @@
         el.chartView.classList.add('active');
         window.scrollTo(0, 0);
 
-        el.chartName.textContent = inst.name;
-        el.chartUnits.textContent = inst.units;
+        renderInstHeader();
         updateChartFavBtn();
 
         const ticker = getYFTicker(inst.code, inst.name);
@@ -1210,36 +1234,25 @@
             const isBrent = inst.dataPath === 'brent';
             if (isBrent) {
                 // ICE Brent: odblokuj Ogólny (syntetyczny) + Szczegółowy
-                el.reportBadges.innerHTML =
-                    '<span class="report-badge ice">ICE Futures Europe</span>' +
-                    '<span class="report-badge syn">⚗ Syntetyczny</span>' +
-                    '<span class="report-badge dis">Disaggregated</span>';
                 el.reportTypeBtns.forEach(b => {
                     const isLegacy = b.dataset.type === 'legacy';
                     b.disabled = false;
                     b.style.opacity = '';
                     b.classList.toggle('active', isLegacy);
-                    b.title = isLegacy ? 'Dane syntetyczne — NC = MM + Other, Commercial = PMPU + Swap' : '';
+                    b.title = isLegacy ? t('Dane syntetyczne: duzi = fundusze i pozostali, komercyjni = producenci i dealerzy swapów') : '';
                 });
             } else {
                 // Pozostałe ICE: tylko Disaggregated
-                el.reportBadges.innerHTML =
-                    '<span class="report-badge ice">ICE Futures Europe</span>' +
-                    '<span class="report-badge dis">Disaggregated</span>';
                 el.reportTypeBtns.forEach(b => {
                     const isDetailed = b.dataset.type === 'detailed';
                     b.classList.toggle('active', isDetailed);
                     b.disabled = !isDetailed;
                     b.style.opacity = isDetailed ? '' : '0.35';
-                    b.title = isDetailed ? '' : 'ICE publikuje wyłącznie raport Disaggregated';
+                    b.title = isDetailed ? '' : t('ICE publikuje wyłącznie raport szczegółowy');
                 });
             }
         } else {
             el.reportTypeBtns.forEach(b => { b.disabled = false; b.style.opacity = ''; b.title = ''; });
-            el.reportBadges.innerHTML = Object.keys(inst.reports).map(r => {
-                const cls = r === 'legacy' ? 'leg' : r === 'disaggregated' ? 'dis' : 'tff';
-                return `<span class="report-badge ${cls}">${SERIES[r].label}</span>`;
-            }).join('');
         }
 
         el.chartLoad.style.display = 'flex';
@@ -1266,16 +1279,31 @@
                     <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
                         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <h3>Błąd połączenia</h3>
-                    <p>Nie udało się pobrać danych z serwerów CFTC. Sprawdź połączenie i spróbuj ponownie.</p>
-                    <button class="confirm-btn" onclick="location.reload()">Odśwież stronę</button>
+                    <h3>${t('Błąd połączenia')}</h3>
+                    <p>${t('Nie udało się pobrać danych z serwerów CFTC. Sprawdź połączenie i spróbuj ponownie.')}</p>
+                    <button class="confirm-btn" onclick="location.reload()">${t('Odśwież stronę')}</button>
                 </div>`;
         } finally {
             el.chartLoad.style.display = 'none';
         }
     }
 
+    function renderInstHeader() {
+        const inst = currentInst;
+        el.chartName.textContent = instName(inst);
+        el.chartUnits.textContent = unitText(inst.units);
+        const badge = (cls, txt) => `<span class="report-badge ${cls}">${txt}</span>`;
+        if (inst.source === 'ice') {
+            el.reportBadges.innerHTML = badge('ice', 'ICE Futures Europe')
+                + (inst.dataPath === 'brent' ? badge('syn', '⚗ ' + t('Syntetyczny')) : '') + badge('dis', t('Raport szczegółowy'));
+        } else {
+            el.reportBadges.innerHTML = Object.keys(inst.reports).map(r =>
+                badge(r === 'legacy' ? 'leg' : r === 'disaggregated' ? 'dis' : 'tff', t(SERIES[r].label))).join('');
+        }
+    }
+
     function goBack() {
+        closeDrawer();
         el.chartView.classList.remove('active');
         el.instrView.classList.add('active');
         if (chart) { chart.remove(); chart = null; }
@@ -1298,7 +1326,7 @@
     // ============================================
     function populateAddSelect() {
         const src = addSeriesSourceType;
-        const prefix = src === 'com' ? '[COM] ' : '';
+        const prefix = src === 'com' ? t('[z opcjami] ') : '';
         let html = `<option value="">${t('Wybierz serię do dodania...')}</option>`;
         for (const [rpt, cfg] of Object.entries(SERIES)) {
             if (!(chartData[src] || {})[rpt]) continue;
@@ -1326,6 +1354,7 @@
         const dk = document.documentElement.getAttribute('data-theme') === 'dark';
         const mob = isMobile();
         return {
+            localization: { locale: locale() },
             layout: { background: { type: 'solid', color: dk ? '#0a0f1a' : '#fff' }, textColor: dk ? '#6b7a94' : '#9ca3af', fontFamily: "'Inter',sans-serif", fontSize: mob ? 10 : 12 },
             grid: { vertLines: { color: dk ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)' }, horzLines: { color: dk ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)' } },
             crosshair: { mode: 0 },
@@ -1336,7 +1365,7 @@
                 timeVisible: false,
                 rightOffset: mob ? 10 : 80,
                 barSpacing: mob ? 5 : 8,
-                minBarSpacing: 0.5,
+                minBarSpacing: 0.05, // przy 0.5 „Maks.” na telefonie mieściło tylko ostatnie ~9 lat
                 shiftVisibleRangeOnNewBar: false,
                 rightBarStaysOnScroll: false,
                 lockVisibleTimeRangeOnResize: true,
@@ -1375,7 +1404,7 @@
             layout: { fontSize: mob ? 10 : 12 },
             rightPriceScale: { minimumWidth: mob ? 46 : 85 },
             leftPriceScale: { minimumWidth: mob ? 46 : 85 },
-            timeScale: { rightOffset: mob ? 10 : 80, barSpacing: mob ? 5 : 8 },
+            // bez `timeScale`: jej opcje kasowały ustawiony zakres po eksporcie i obrocie ekranu
             handleScale: { pinch: mob },
             handleScroll: { vertTouchDrag: !mob },
         };
@@ -1424,15 +1453,15 @@
     }
 
     function getSeriesDisplayLabel(s) {
-        if (s.rpt === 'external') return `[YF] ${s.label || s.key.toUpperCase() + ' Close'}`;
+        if (s.rpt === 'external') return t('Cena {x} (Yahoo)').replace('{x}', s.key);
         const fld = (SERIES[s.rpt] && SERIES[s.rpt].fields) ? SERIES[s.rpt].fields.find(f => f.key === s.key) : null;
         let pfx = '';
         if (s.crossCode) {
             const cxInst = instruments.find(i => i.code === s.crossCode);
-            const iName = cxInst ? cxInst.name.substring(0, 20) : s.crossCode;
+            const iName = cxInst ? instName(cxInst).substring(0, 20) : s.crossCode;
             pfx = iName + ': ';
         } else {
-            pfx = s.sourceType === 'com' ? '[COM] ' : '';
+            pfx = s.sourceType === 'com' ? t('[z opcjami] ') : '';
         }
         return pfx + (fld ? t(fld.label) : s.key);
     }
@@ -1446,7 +1475,7 @@
         const hasR = activeSeries.filter(s => s.visible !== false).some(s => s.axis === 'right');
         const hasL = activeSeries.filter(s => s.visible !== false).some(s => s.axis === 'left');
         if (typeof LightweightCharts === 'undefined') {
-            c.innerHTML = '<div class="error-slate"><h3>Błąd biblioteki</h3><p>Nie znaleziono LightweightCharts. Sprawdź połączenie z internetem.</p></div>';
+            c.innerHTML = `<div class="error-slate"><h3>${t('Błąd biblioteki')}</h3><p>${t('Nie wczytano biblioteki wykresów. Sprawdź połączenie z internetem.')}</p></div>`;
             return;
         }
         theme.leftPriceScale.visible = hasL;
@@ -1915,7 +1944,7 @@
                 }
             }
             let h = `<div style="margin-bottom:3px;font-weight:600;color:var(--tx-2)">${p.time}</div>`;
-            h += `<div style="font-size:0.65rem;color:var(--tx-3);text-transform:uppercase;margin-bottom:4px">${t('Wpływ Opcji (COM − FUT)')}</div>`;
+            h += `<div style="font-size:0.65rem;color:var(--tx-3);text-transform:uppercase;margin-bottom:4px">${t('Wpływ opcji')}</div>`;
             const cotSeries = activeSeries.filter(s => s.rpt !== 'external' && s.visible !== false);
             cotSeries.forEach(s => {
                 if (!s._optHs) return;
@@ -2127,13 +2156,13 @@
 
             const label = getSeriesDisplayLabel(s);
 
-            const axisBadge = s.axis === 'right' ? 'P' : 'L';
-            return `<div class="series-chip${hidden ? ' chip-hidden' : ''}" data-i="${i}" title="Kliknij aby edytować">
+            const axisBadge = s.axis === 'right' ? t('P') : 'L';
+            return `<div class="series-chip${hidden ? ' chip-hidden' : ''}" data-i="${i}" title="${t('Kliknij, aby edytować')}">
                 <span class="chip-dot" style="background:${s.color}${hidden ? ';opacity:0.4' : ''}"></span>
                 <span class="chip-label">${label}</span>
                 <span class="chip-axis-badge">${axisBadge}</span>
-                <button class="chip-eye" data-i="${i}" title="Pokaż/ukryj">${eyeIcon}</button>
-                <button class="chip-remove" data-i="${i}" title="Usuń">✕</button>
+                <button class="chip-eye" data-i="${i}" title="${t('Pokaż/ukryj')}">${eyeIcon}</button>
+                <button class="chip-remove" data-i="${i}" title="${t('Usuń')}">✕</button>
             </div>`;
         }).join('');
         el.chips.innerHTML = labelHtml + chipsHtml;
@@ -2181,14 +2210,14 @@
         pop.className = 'chip-popover';
         pop.innerHTML = `
             <div class="cpop-section">
-                <div class="cpop-label">Oś wykresu</div>
+                <div class="cpop-label">${t('Oś wykresu')}</div>
                 <div class="cpop-axis-row">
-                    <button class="cpop-axis-btn${s.axis !== 'right' ? ' active' : ''}" data-ax="left">Lewa</button>
-                    <button class="cpop-axis-btn${s.axis === 'right' ? ' active' : ''}" data-ax="right">Prawa</button>
+                    <button class="cpop-axis-btn${s.axis !== 'right' ? ' active' : ''}" data-ax="left">${t('Lewa')}</button>
+                    <button class="cpop-axis-btn${s.axis === 'right' ? ' active' : ''}" data-ax="right">${t('Prawa')}</button>
                 </div>
             </div>
             <div class="cpop-section">
-                <div class="cpop-label">Kolor linii</div>
+                <div class="cpop-label">${t('Kolor linii')}</div>
                 <div class="cpop-colors">
                     ${CHIP_COLORS.map(c => `<button class="cpop-color${s.color === c ? ' sel' : ''}" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}
                 </div>
@@ -2217,7 +2246,7 @@
             };
         });
 
-        document.body.appendChild(pop);
+        (document.fullscreenElement || document.body).appendChild(pop);
         chipPopoverEl = pop;
 
         const rect = chipEl.getBoundingClientRect();
@@ -2326,9 +2355,9 @@
                 <thead>
                     <tr>
                         <th>${t('Grupa uczestników')}</th>
-                        <th>${t('Pozycje długie (Long)')}</th>
-                        <th class="table-divider">${t('Pozycje krótkie (Short)')}</th>
-                        <th class="table-divider">${t('Pozycja netto (Net)')}</th>
+                        <th>${t('Pozycje długie')}</th>
+                        <th class="table-divider">${t('Pozycje krótkie')}</th>
+                        <th class="table-divider">${t('Pozycja netto')}</th>
                     </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -2440,7 +2469,7 @@
             return true;
         } catch (e) {
             console.error(e);
-            alert('Nie udało się pobrać danych Yahoo Finance dla: ' + ticker);
+            alert(t('Nie udało się pobrać ceny z Yahoo Finance dla:') + ' ' + ticker);
             return false;
         } finally {
             el.chartLoad.style.display = 'none';
@@ -2501,9 +2530,9 @@
     // ============================================
     // Helpers
     // ============================================
-    function fmt(n) { return typeof n === 'number' && !isNaN(n) ? n.toLocaleString('pl-PL', { maximumFractionDigits: 0 }) : '—'; }
+    function fmt(n) { return typeof n === 'number' && !isNaN(n) ? n.toLocaleString(locale(), { maximumFractionDigits: 0 }) : '—'; }
     function fmtPct(n) { return typeof n === 'number' && !isNaN(n) ? (n > 0 ? '+' : '') + n.toFixed(1) + '%' : '—'; }
-    function fmtVal(n) { return typeof n === 'number' && !isNaN(n) ? n.toLocaleString('pl-PL', { maximumFractionDigits: 0 }) : '—'; }
+    function fmtVal(n) { return typeof n === 'number' && !isNaN(n) ? n.toLocaleString(locale(), { maximumFractionDigits: 0 }) : '—'; }
     function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function updateChartFavBtn() {
         if (!currentInst) return;
@@ -2783,14 +2812,13 @@
 
         const title = (el.chartName?.textContent || 'COT').trim();
         const activeTxt = sel => {
-            const b = document.querySelector(sel + ' .cbar-btn.active');
-            return b ? b.textContent.trim() : '';
+            return [...document.querySelectorAll(sel + ' .cbar-btn.active')].map(b => b.textContent.trim()).join(' ');
         };
         const metaParts = [
             activeTxt('#report-type-toggle'),
             activeTxt('#data-type-toggle'),
             activeTxt('#position-type-toggle'),
-            currentRange,
+            document.querySelector('.range-btn.active')?.textContent.trim(),
             (el.chartUnits?.textContent || '').trim(),
             (el.reportDate?.textContent || '').trim(),
         ].filter(Boolean);
@@ -2799,8 +2827,8 @@
             .filter(s => s.visible !== false)
             .map(s => ({ label: getSeriesDisplayLabel(s), color: s.color }));
 
-        const stamp = new Date().toLocaleDateString('pl-PL');
-        const footParts = ['Źródło: CFTC / ICE Futures Europe', `wygenerowano ${stamp}`, location.hostname];
+        const stamp = new Date().toLocaleDateString(locale());
+        const footParts = [t('Źródło:') + ' CFTC / ICE Futures Europe', `${t('wygenerowano')} ${stamp}`, location.hostname];
 
         const measure = document.createElement('canvas').getContext('2d');
         const titleFont = `700 ${S(21)}px Inter, system-ui, sans-serif`;
@@ -2914,7 +2942,8 @@
 
     async function deliverExportImage(out, suffix, action) {
         const title = (el.chartName?.textContent || 'COT').trim();
-        const slug = title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'chart';
+        // bez polskich znaków — część przeglądarek gubi wtedy nazwę pliku
+        const slug = title.replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'chart';
         const dateSlug = ((el.reportDate?.textContent || '').match(/\d{4}-\d{2}-\d{2}/) || [])[0]
             || new Date().toISOString().slice(0, 10);
         const filename = `COT_${slug}_${dateSlug}${suffix}.png`;
@@ -3002,7 +3031,7 @@
         veil.style.cssText = 'position:fixed;inset:0;z-index:9998;display:flex;align-items:center;'
             + 'justify-content:center;background:var(--bg-0);';
         veil.innerHTML = '<div style="text-align:center"><div class="spinner"></div>'
-            + '<p style="margin-top:12px;color:var(--tx-2);font-size:.85rem">Generowanie obrazka…</p></div>';
+            + '<p style="margin-top:12px;color:var(--tx-2);font-size:.85rem">' + t('Generowanie obrazka…') + '</p></div>';
         document.body.appendChild(veil);
 
         try {
@@ -3054,7 +3083,7 @@
     }
 
     async function runExport(key, action) {
-        if (!chart) { alert('Brak wykresu do zapisania.'); return; }
+        if (!chart) { alert(t('Brak wykresu do zapisania.')); return; }
         const fmt = EXPORT_FORMATS[key];
         if (!fmt) return;
 
@@ -3065,7 +3094,7 @@
             await deliverExportImage(out, key === 'screen' ? '' : '_' + key, action);
         } catch (e) {
             console.error(e);
-            alert('Nie udało się zapisać obrazka wykresu.');
+            alert(t('Nie udało się zapisać obrazka wykresu.'));
         } finally {
             if (btn) { btn.disabled = false; btn.style.opacity = ''; }
         }
@@ -3131,7 +3160,12 @@
 
         document.addEventListener('fullscreenchange', () => {
             const isFS = !!document.fullscreenElement;
-            el.fullscreenBtn.title = isFS ? 'Wyjdź z Pełnego Ekranu' : 'Pełny Ekran';
+            // Na pełnym ekranie widać tylko wnętrze powiększonego elementu,
+            // więc szuflady muszą się do niego przenieść.
+            closeDrawer();
+            const host = document.fullscreenElement || document.body;
+            [el.drawerBackdrop, el.viewSheet, el.drawer, el.globalDrawer].forEach(d => host.appendChild(d));
+            el.fullscreenBtn.title = t(isFS ? 'Wyjdź z pełnego ekranu' : 'Pełny ekran');
             el.fullscreenBtn.classList.toggle('active', isFS);
         });
     }
@@ -3146,7 +3180,7 @@
                 return;
             }
             const hits = instruments.filter(i =>
-                (i.name + ' ' + i.exchange).toLowerCase().includes(q)
+                (i.name + ' ' + instName(i) + ' ' + i.exchange).toLowerCase().includes(q)
             ).slice(0, 12);
             if (!hits.length) {
                 el.crossResults.innerHTML = `<div class="cross-results-empty">${t('Brak wyników')}</div>`;
@@ -3154,7 +3188,7 @@
             }
             el.crossResults.innerHTML = hits.map(i =>
                 `<div class="cross-result-item${crossSelectedInstr && crossSelectedInstr.code === i.code ? ' selected' : ''}" data-code="${i.code}">
-                    <span class="cross-result-name">${esc(i.name)}</span>
+                    <span class="cross-result-name">${esc(instName(i))}</span>
                     <span class="cross-result-sub">${esc(i.exchange)}</span>
                 </div>`
             ).join('');
@@ -3163,7 +3197,7 @@
                     crossSelectedInstr = instruments.find(i => i.code === item.dataset.code);
                     if (!crossSelectedInstr) return;
                     // Show series section
-                    el.crossInstrName.textContent = crossSelectedInstr.name;
+                    el.crossInstrName.textContent = instName(crossSelectedInstr);
                     el.crossSection.style.display = 'block';
                     // Populate series select
                     let html = `<option value="">${t('Wybierz serię...')}</option>`;
@@ -3200,7 +3234,7 @@
                     if (!chartData['cross_' + crossSelectedInstr.code]) chartData['cross_' + crossSelectedInstr.code] = {};
                     chartData['cross_' + crossSelectedInstr.code][rpt] = dataMap.fut && dataMap.fut[rpt] ? dataMap.fut[rpt] : [];
                 } catch (e) {
-                    alert('Nie udało się pobrać danych dla: ' + crossSelectedInstr.name);
+                    alert(t('Nie udało się pobrać danych dla:') + ' ' + instName(crossSelectedInstr));
                     return;
                 } finally {
                     el.chartLoad.style.display = 'none';

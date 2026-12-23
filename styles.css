@@ -2967,6 +2967,8 @@ a {
     #range-slot .range-btn {
         flex: 1;
         min-height: 38px;
+        padding: 0 2px;
+        white-space: nowrap;
         background: var(--bg-2);
         border-radius: var(--r-sm);
     }
