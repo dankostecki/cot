@@ -223,33 +223,21 @@
     function N(v) { return Number(v) || 0; }
     function getReportData(rpt) { return (chartData[currentDataType] || {})[rpt]; }
 
-    function applySimplifiedSelection(resetFilter = false) {
+    function applySimplifiedSelection() {
         if (!currentInst) return;
-        if (resetFilter) currentQuickFilterKeys = null;
-
-        let repType = 'legacy';
-        const typeBtn = $('#report-type-toggle .cbar-btn.active');
-        if (typeBtn) repType = typeBtn.dataset.type;
 
         const activePosBtns = $$('#position-type-toggle .cbar-btn.active');
         const posTypes = Array.from(activePosBtns).map(b => b.dataset.pos);
         if (posTypes.length === 0) posTypes.push('net'); // fallback
 
-        let targetRpt = '';
-        if (repType === 'legacy') {
-            if (currentInst.source === 'ice' && currentInst.dataPath === 'brent') {
-                targetRpt = 'ice_legacy';
-            } else {
-                targetRpt = currentInst.reports.legacy ? 'legacy' : Object.keys(currentInst.reports)[0];
-            }
-        } else {
-            targetRpt = currentInst.reports.disaggregated ? 'disaggregated' : (currentInst.reports.tff ? 'tff' : 'legacy');
-        }
-
+        const targetRpt = getTargetReport();
         if (!targetRpt || !SERIES[targetRpt]) return;
 
-        const exSeries = activeSeries.filter(s => s.rpt === 'external');
-        activeSeries = [...exSeries];
+        // Zostają serie spoza grup: cena, inny instrument i dodane ręcznie.
+        // Kolor i oś zmienione przez użytkownika też mają przetrwać przełączenie grupy.
+        const custom = new Map(activeSeries.filter(s => s.custom).map(s => [s.rpt + s.key, s]));
+        const selected = getSelectedGroups(targetRpt);
+        activeSeries = activeSeries.filter(s => s.rpt === 'external' || s.crossCode || s.manual);
         const hasPrice = activeSeries.some(s => s.rpt === 'external');
         const defaultAxis = hasPrice ? 'left' : 'right';
 
@@ -262,11 +250,8 @@
         SERIES[targetRpt].fields.forEach(f => {
             if (f.key.includes('open_interest') || f.key.includes('spread')) return;
 
-            // Apply quick filter if active
-            if (currentQuickFilterKeys) {
-                const isInGroup = currentQuickFilterKeys.some(tk => f.key.includes(tk));
-                if (!isInGroup) return;
-            }
+            if (selected && !selected.includes(f.g)) return;
+            if (activeSeries.some(s => s.manual && s.rpt === targetRpt && s.key === f.key && s.sourceType === currentDataType)) return;
 
             let match = false;
             const k = f.key;
@@ -282,14 +267,16 @@
                 let finalColor = f.color || groupColors[f.g] || COLORS[addedColors % COLORS.length];
 
                 // Intelligent Coloring System
-                if (currentQuickFilterKeys) {
+                if (selected && selected.length === 1) {
                     if (isLong) finalColor = '#10b981'; // Green
                     else if (isShort) finalColor = '#ef4444'; // Red
                     // For Net, we keep the original group color (finalColor) which is stored in groupColors
                 }
 
+                const prevS = custom.get(targetRpt + f.key);
                 activeSeries.push({
-                    key: f.key, rpt: targetRpt, axis: defaultAxis, color: finalColor, sourceType: currentDataType
+                    key: f.key, rpt: targetRpt, sourceType: currentDataType,
+                    axis: prevS ? prevS.axis : defaultAxis, color: prevS ? prevS.color : finalColor, custom: !!prevS
                 });
                 addedColors++;
             }
@@ -301,9 +288,98 @@
         if (el.invL) el.invL.classList.remove('active');
         if (el.invR) el.invR.classList.remove('active');
 
+        renderGroupCards();
         renderChips();
         rebuildChart();
     }
+
+    // ── Grupy uczestników: wybór serii i podsumowanie w jednym miejscu ──
+    const GROUP_SHORT = {
+        'Duzi Spekulanci': 'Duzi', 'Podmioty Komercyjne': 'Komercyjni', 'Drobni Spekulanci': 'Drobni',
+        'Producenci i Handlarze': 'Producenci', 'Dealerzy Swap (Banki)': 'Swap',
+        'Fundusze Zarządzane (CTA/CTD)': 'Fundusze', 'Pozostałe Duże Podmioty': 'Pozostali',
+        'Dealerzy i Pośrednicy (Banki)': 'Dealerzy', 'Zarządzający Aktywami (Fundusze)': 'Zarządzający',
+        'Fundusze Lewarowane': 'Lewarowane'
+    };
+    const groupShort = g => t(GROUP_SHORT[g] || g);
+    const isNetKey = k => k.startsWith('_net_') || k.endsWith('_net');
+    const rowDate = row => (row.report_date_as_yyyy_mm_dd || '').substring(0, 10);
+
+    // Raport, z którego pochodzą serie na wykresie
+    function getTargetReport() {
+        const typeBtn = $('#report-type-toggle .cbar-btn.active');
+        const reps = currentInst.reports;
+        if (!typeBtn || typeBtn.dataset.type === 'legacy') {
+            if (currentInst.source === 'ice' && currentInst.dataPath === 'brent') return 'ice_legacy';
+            return reps.legacy ? 'legacy' : Object.keys(reps)[0];
+        }
+        return reps.disaggregated ? 'disaggregated' : (reps.tff ? 'tff' : 'legacy');
+    }
+
+    function getReportGroups(rpt) {
+        return [...new Set(SERIES[rpt].fields.filter(f => isNetKey(f.key)).map(f => f.g))];
+    }
+
+    // null = wszystkie grupy
+    function getSelectedGroups(rpt) {
+        const all = getReportGroups(rpt);
+        const sel = ((selectedGroups || {})[rpt] || []).filter(g => all.includes(g));
+        return sel.length && sel.length < all.length ? sel : null;
+    }
+
+    function toggleGroup(rpt, g) {
+        const sel = getSelectedGroups(rpt);
+        // Przy wszystkich włączonych tapnięcie zostawia samą tę grupę, kolejne
+        // dokładają następne; wyłączenie ostatniej wraca do wszystkich.
+        const next = !sel ? [g] : sel.includes(g) ? sel.filter(x => x !== g) : [...sel, g];
+        selectedGroups = { ...(selectedGroups || {}), [rpt]: next };
+        store('cot-groups', JSON.stringify(selectedGroups));
+        applySimplifiedSelection();
+    }
+
+    function renderGroupCards() {
+        const rpt = currentInst && getTargetReport();
+        const data = rpt && getReportData(rpt);
+        if (!data || !data.length) { el.groupCards.innerHTML = ''; return; }
+        const selected = getSelectedGroups(rpt);
+        const dates = data.map(rowDate);
+        const last = data.length - 1;
+        const refIdx = findRefIndex(dates, last, 7);
+        const from = new Date(dates[last]);
+        from.setFullYear(from.getFullYear() - 3);
+        const fromStr = from.toISOString().substring(0, 10);
+
+        const cards = getReportGroups(rpt).map(g => {
+            const f = SERIES[rpt].fields.find(x => x.g === g && isNetKey(x.key));
+            const net = i => f.comp(data[i]) * valueMultiplier;
+            const now = net(last);
+            const chg = refIdx >= 0 ? now - net(refIdx) : null;
+            let min = Infinity, max = -Infinity, n = 0;
+            for (let i = last; i >= 0 && dates[i] >= fromStr; i--) {
+                const v = net(i); n++;
+                if (v < min) min = v;
+                if (v > max) max = v;
+            }
+            const pos = n >= 26 && max > min ? Math.round((now - min) / (max - min) * 100) : null;
+            const on = !selected || selected.includes(g);
+            const chgTxt = chg === null ? '—' : (chg > 0 ? '+' : '') + fmt(chg);
+            return `<button class="grp-card${on ? ' on' : ''}" data-g="${esc(g)}" aria-pressed="${on}" title="${esc(t(g))}" style="--gc:${f.color}">
+                <span class="grp-name"><i></i>${esc(groupShort(g))}</span>
+                <span class="grp-net">${fmt(now)}</span>
+                <span class="grp-chg ${chg > 0 ? 'up' : chg < 0 ? 'down' : ''}">${chgTxt} <small>${t('t/t')}</small></span>
+                ${pos === null ? '' : `<span class="grp-pos${pos >= 90 || pos <= 10 ? ' extreme' : ''}"><span class="grp-bar"><b style="left:${pos}%"></b></span>${pos}%</span>`}
+            </button>`;
+        }).join('');
+        const oldRow = el.groupCards.querySelector('.grp-row');
+        const scroll = oldRow ? oldRow.scrollLeft : 0; // tapnięcie nie może cofać przewinięcia
+        el.groupCards.innerHTML = `<div class="grp-row">${cards}</div>
+            <p class="grp-hint">${t('% = miejsce w zakresie z 3 lat. Dotknij grupy, by filtrować.')}</p>`;
+        el.groupCards.querySelector('.grp-row').scrollLeft = scroll;
+        el.groupCards.querySelectorAll('.grp-card').forEach(b => { b.onclick = () => toggleGroup(rpt, b.dataset.g); });
+    }
+
+    // Zapis ustawień nie może wywrócić aplikacji (tryb prywatny, brak miejsca)
+    function store(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* bez zapisu */ } }
 
     const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#e11d48'];
 
@@ -333,7 +409,13 @@
         'Poprzedniego tygodnia': 'Previous week',
         'Poprzedniego miesiąca': 'Previous month',
         'Poprzedniego roku': 'Previous year',
-        'Raport z dnia:': 'Report date:',
+        'Stan na:': 'As of:', 'Zmiana za:': 'Change over:', 'Tydzień': 'Week', 'Miesiąc': 'Month', 'Rok': 'Year',
+        'Widok': 'View', 'Raport': 'Report', 'Dane': 'Data', 'Pozycje': 'Positions', 'Dodatkowo': 'Extras',
+        'Serie (dotknij, by zmienić kolor lub oś)': 'Series (tap to change color or axis)', 't/t': 'w/w',
+        'Duzi': 'Non-Comm', 'Komercyjni': 'Commercial', 'Drobni': 'Small', 'Producenci': 'Producers', 'Swap': 'Swap',
+        'Fundusze': 'Managed', 'Pozostali': 'Other', 'Dealerzy': 'Dealers', 'Zarządzający': 'Asset Mgr', 'Lewarowane': 'Leveraged',
+        'Długie': 'Long', 'Krótkie': 'Short', 'Łącznie': 'Total',
+        '% = miejsce w zakresie z 3 lat. Dotknij grupy, by filtrować.': '% = place in the 3-year range. Tap a group to filter.',
         'Porównanie:': 'Comparison:',
         'Brak danych z poprzedniego okresu': 'No prior period data',
         'Grupa uczestników': 'Participant Group',
@@ -456,6 +538,7 @@
         if (typeof renderChips === 'function') renderChips();
         if (currentInst) {
             if (typeof populateAddSelect === 'function') populateAddSelect();
+            renderGroupCards();
             if (typeof renderReportingTable === 'function') renderReportingTable();
             if (typeof renderPieCharts === 'function') renderPieCharts();
             if (typeof rebuildChart === 'function') rebuildChart();
@@ -471,13 +554,6 @@
             set('#position-type-toggle .cbar-btn[data-pos="net"]', 'Netto');
             set('#btn-toggle-delta', 'Zmiana t/t');
             set('#btn-toggle-options', 'Wpływ Opcji');
-            // Filtry button has SVG — update only text node
-            const qfBtn = $('#quick-filters-toggle');
-            if (qfBtn) {
-                let tn = qfBtn.lastChild;
-                while (tn && tn.nodeType !== 3) tn = tn.previousSibling;
-                if (tn) tn.textContent = ' ' + t('Filtry');
-            }
             // Drawer
             set('.drawer-title', 'Ustawienia & Serie');
             $$('.drawer-tab').forEach(tab => {
@@ -510,8 +586,9 @@
             set('#market-composition .section-header h3', 'Struktura Otwartych Pozycji');
             set('#data-summary .section-header h3', 'Dane Liczbowe Pozycji');
             // Period toggle
-            set('.table-period-label', 'Zmiana względem:');
-            $$('.period-btn').forEach(b => { const m = { ww: 'Poprzedniego tygodnia', mm: 'Poprzedniego miesiąca', yy: 'Poprzedniego roku' }; if (m[b.dataset.period]) b.textContent = t(m[b.dataset.period]); });
+            set('.table-period-label', 'Zmiana za:');
+            $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+            $$('.period-btn').forEach(b => { const m = { ww: 'Tydzień', mm: 'Miesiąc', yy: 'Rok' }; if (m[b.dataset.period]) b.textContent = t(m[b.dataset.period]); });
             // Search placeholder
             if (el.search) el.search.placeholder = currentLang === 'en'
                 ? 'Search instrument... (e.g. Gold, EUR, Bitcoin, Oil, Wheat)'
@@ -576,7 +653,8 @@
     let currentInst = null;
     let valueMultiplier = 1;
     let tablePeriod = 'ww'; // 'ww' | 'mm' | 'yy'
-    let currentQuickFilterKeys = null;
+    let selectedGroups = null; // { raport: [grupy] }, null = wszystkie
+    try { selectedGroups = JSON.parse(localStorage.getItem('cot-groups') || 'null'); } catch (e) { /* uszkodzony zapis */ }
 
     const $ = s => document.querySelector(s);
     const $$ = s => document.querySelectorAll(s);
@@ -620,7 +698,7 @@
         exportMenu: $('#export-menu'), exportShareGroup: $('#export-share-group'),
         chartWrapper: $('.chart-wrapper'),
         fullscreenContainer: $('#fullscreen-container'),
-        qfToggle: $('#quick-filters-toggle'), qfMenu: $('#quick-filters-menu'), qfOptions: $('#qf-options'),
+        groupCards: $('#group-cards'), viewSheet: $('#view-sheet'), viewBtn: $('#view-sheet-btn'),
         globalDrawer: $('#global-settings-drawer'), globalDrawerClose: $('#global-drawer-close'),
         globalThemeBtns: $$('#global-theme-toggle .cbar-btn'), globalLangBtns: $$('#global-lang-toggle .cbar-btn')
     };
@@ -1076,12 +1154,12 @@
                     return data;
                 };
                 fetches.push(
-                    fetch(`${API}/${EP_FUT[rpt]}.json?$select=${sel}&$where=cftc_contract_market_code='${inst.code}' AND futonly_or_combined='FutOnly'&$order=report_date_as_yyyy_mm_dd ASC&$limit=50000`)
+                    fetch(`${API}/${EP_FUT[rpt]}.json?$select=${sel}&$where=cftc_contract_market_code='${inst.code}' AND futonly_or_combined='FutOnly'&$order=report_date_as_yyyy_mm_dd ASC&$limit=50000`, { cache: 'no-cache' })
                         .then(r => r.ok ? r.json() : [])
                         .then(d => { result.fut[rpt] = processData(d); })
                 );
                 fetches.push(
-                    fetch(`${API}/${EP_COM[rpt]}.json?$select=${sel}&$where=cftc_contract_market_code='${inst.code}'&$order=report_date_as_yyyy_mm_dd ASC&$limit=50000`)
+                    fetch(`${API}/${EP_COM[rpt]}.json?$select=${sel}&$where=cftc_contract_market_code='${inst.code}'&$order=report_date_as_yyyy_mm_dd ASC&$limit=50000`, { cache: 'no-cache' })
                         .then(r => r.ok ? r.json() : [])
                         .then(d => { result.com[rpt] = processData(d); })
                 );
@@ -1097,7 +1175,7 @@
         currentInst = inst;
         chartData = { fut: {}, com: {} };
         activeSeries = [];
-        currentQuickFilterKeys = null;
+        el.groupCards.innerHTML = '';
         invertL = invertR = false;
         el.invL.classList.remove('active');
         el.invR.classList.remove('active');
@@ -1400,7 +1478,7 @@
                 const ls = chart.addLineSeries({
                     color: s.color, lineWidth: 2, lineStyle: 2,
                     priceScaleId: s.axis,
-                    title: getSeriesDisplayLabel(s),
+                    title: isMobile() ? '' : getSeriesDisplayLabel(s), // na telefonie zasłaniały najnowsze dane
                     lastValueVisible: true, priceLineVisible: false,
                     crosshairMarkerVisible: true, crosshairMarkerRadius: 4,
                 });
@@ -1422,7 +1500,7 @@
             const ls = chart.addLineSeries({
                 color: s.color, lineWidth: 2,
                 priceScaleId: s.axis,
-                title: getSeriesDisplayLabel(s),
+                title: isMobile() ? '' : getSeriesDisplayLabel(s), // na telefonie zasłaniały najnowsze dane
                 lastValueVisible: true, priceLineVisible: false,
                 crosshairMarkerVisible: true, crosshairMarkerRadius: 4,
                 // Pozycje COT to liczby kontraktów — końcówka `.00` nie niosła
@@ -2032,7 +2110,14 @@
     // ============================================
     // Chips
     // ============================================
+    function updateViewSummary() {
+        const txt = ['#report-type-toggle', '#data-type-toggle', '#position-type-toggle']
+            .map(s => Array.from($$(s + ' .cbar-btn.active')).map(b => b.textContent.trim()).join(' '));
+        $('#view-summary').textContent = txt.filter(Boolean).join(' · ');
+    }
+
     function renderChips() {
+        updateViewSummary();
         const labelHtml = `<span class="chips-label">${t('Widoczne serie:')}</span>`;
         const chipsHtml = activeSeries.map((s, i) => {
             const hidden = s.visible === false;
@@ -2114,6 +2199,7 @@
             b.onclick = e => {
                 e.stopPropagation();
                 activeSeries[idx].axis = b.dataset.ax;
+                activeSeries[idx].custom = true;
                 pop.querySelectorAll('.cpop-axis-btn').forEach(x => x.classList.remove('active'));
                 b.classList.add('active');
                 renderChips(); rebuildChart();
@@ -2124,6 +2210,7 @@
             b.onclick = e => {
                 e.stopPropagation();
                 activeSeries[idx].color = b.dataset.color;
+                activeSeries[idx].custom = true;
                 pop.querySelectorAll('.cpop-color').forEach(x => x.classList.remove('sel'));
                 b.classList.add('sel');
                 renderChips(); rebuildChart();
@@ -2154,7 +2241,7 @@
         if (activeSeries.some(s => s.rpt === rpt && s.key === key && s.sourceType === addSeriesSourceType)) return;
         const axBtn = document.querySelector('.axis-btn.active');
         const axis = axBtn ? axBtn.dataset.axis : 'left';
-        activeSeries.push({ key, rpt, axis, color: COLORS[activeSeries.length % COLORS.length], sourceType: addSeriesSourceType });
+        activeSeries.push({ key, rpt, axis, color: COLORS[activeSeries.length % COLORS.length], sourceType: addSeriesSourceType, manual: true });
         renderChips();
         rebuildChart();
         el.addPanel.style.display = 'none';
@@ -2179,9 +2266,8 @@
 
         // Show report date
         const latestDate = latest.report_date_as_yyyy_mm_dd ? latest.report_date_as_yyyy_mm_dd.substring(0, 10) : '—';
-        // Etykieta w osobnym spanie — na najwęższych ekranach chowamy sam prefiks,
-        // żeby data zmieściła się w jednym rzędzie z badge'ami raportów.
-        el.reportDate.innerHTML = '<span class="rd-label">' + esc(t('Raport z dnia:')) + '</span> ' + esc(latestDate);
+        // To data danych, a nie publikacji — CFTC publikuje je dwa dni później.
+        el.reportDate.innerHTML = '<span class="rd-label">' + esc(t('Stan na:')) + '</span> ' + esc(latestDate);
 
         // Date range
         if (prev) {
@@ -2254,31 +2340,6 @@
     // ============================================
     // Market Composition Pie Charts
     // ============================================
-    function drawDonut(canvas, slices, centerText) {
-        const dpr = window.devicePixelRatio || 1;
-        const size = 180;
-        canvas.width = size * dpr;
-        canvas.height = size * dpr;
-        canvas.style.width = size + 'px';
-        canvas.style.height = size + 'px';
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-
-        const cx = size / 2, cy = size / 2, r = 72, inner = 48;
-        let startAngle = -Math.PI / 2;
-
-        slices.forEach(s => {
-            const sweep = (s.pct / 100) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
-            ctx.arc(cx, cy, inner, startAngle + sweep, startAngle, true);
-            ctx.closePath();
-            ctx.fillStyle = s.color;
-            ctx.fill();
-            startAngle += sweep;
-        });
-    }
-
     function renderPieCharts() {
         const prio = ['tff', 'disaggregated', 'legacy'];
         let repMatch = null;
@@ -2289,12 +2350,11 @@
         const repData = getReportData(repMatch);
         const latest = repData[repData.length - 1];
         const fields = SERIES[repMatch].fields;
-        const PIE_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#e11d48', '#64748b'];
-
         let groups = {};
         fields.forEach(f => {
             if (!f.compGrp) return;
-            if (!groups[f.compGrp]) groups[f.compGrp] = { L: 0, S: 0 };
+            if (!groups[f.compGrp]) groups[f.compGrp] = { L: 0, S: 0, name: groupShort(f.g), color: '' };
+            if (f.color) groups[f.compGrp].color = f.color;
             let v = N(latest[f.key]) * valueMultiplier;
             const isLong = !f.key.startsWith('_net_') && f.key.includes('_long');
             const isShort = !f.key.startsWith('_net_') && f.key.includes('_short');
@@ -2309,47 +2369,20 @@
         const totalShort = entries.reduce((s, [, d]) => s + d.S, 0);
         const totalOI = totalLong + totalShort;
 
-        function buildPie(title, getVal, total) {
-            const slices = entries.map(([lbl, d], i) => {
-                const val = getVal(d);
-                return { label: lbl, value: val, pct: total > 0 ? (val / total) * 100 : 0, color: PIE_COLORS[i % PIE_COLORS.length] };
-            }).filter(s => s.value > 0);
-
-            const id = 'pie-' + title.replace(/\s+/g, '-').toLowerCase();
-            const legendItems = slices.map(s =>
-                `<div class="pie-legend-item"><span class="pie-legend-dot" style="background:${s.color}"></span><span>${s.label}</span><span class="pie-legend-pct">${s.pct.toFixed(1)}%</span><span class="pie-legend-value">${fmt(s.value)}</span></div>`
-            ).join('');
-
-            return `<div class="pie-card">
-                <h4>${title}</h4>
-                <div class="pie-canvas-wrapper">
-                    <canvas id="${id}"></canvas>
-                    <div class="pie-center-label">${fmt(total)}<small>${t('kontraktów')}</small></div>
-                </div>
-                <div class="pie-legend">${legendItems}</div>
+        const pct = (v, total) => total > 0 ? v / total * 100 : 0;
+        const bar = (title, getVal, total) => `
+            <div class="comp-bar">
+                <div class="comp-bar-head"><span>${title}</span><span>${fmt(total)} ${t('kontraktów')}</span></div>
+                <div class="comp-bar-track">${entries.map(([, d]) =>
+                    `<i style="width:${pct(getVal(d), total)}%;background:${d.color}" title="${esc(d.name)} ${pct(getVal(d), total).toFixed(1)}%"></i>`).join('')}</div>
             </div>`;
-        }
-
         el.pieGrid.innerHTML =
-            buildPie(t('Pozycje długie'), d => d.L, totalLong) +
-            buildPie(t('Pozycje krótkie'), d => d.S, totalShort) +
-            buildPie(t('Łączny Open Interest'), d => d.L + d.S, totalOI);
-
-        // Draw canvases
-        function drawPieFor(title, getVal, total) {
-            const id = 'pie-' + title.replace(/\s+/g, '-').toLowerCase();
-            const canvas = document.getElementById(id);
-            if (!canvas) return;
-            const slices = entries.map(([lbl, d], i) => {
-                const val = getVal(d);
-                return { pct: total > 0 ? (val / total) * 100 : 0, color: PIE_COLORS[i % PIE_COLORS.length] };
-            }).filter(s => s.pct > 0);
-            drawDonut(canvas, slices);
-        }
-
-        drawPieFor(t('Pozycje długie'), d => d.L, totalLong);
-        drawPieFor(t('Pozycje krótkie'), d => d.S, totalShort);
-        drawPieFor(t('Łączny Open Interest'), d => d.L + d.S, totalOI);
+            bar(t('Pozycje długie'), d => d.L, totalLong) +
+            bar(t('Pozycje krótkie'), d => d.S, totalShort) +
+            `<table class="comp-legend"><thead><tr><th></th><th>${t('Długie')}</th><th>${t('Krótkie')}</th><th>${t('Łącznie')}</th></tr></thead><tbody>` +
+            entries.map(([, d]) => `<tr><td><i style="background:${d.color}"></i>${esc(d.name)}</td>
+                <td>${pct(d.L, totalLong).toFixed(1)}%</td><td>${pct(d.S, totalShort).toFixed(1)}%</td><td>${pct(d.L + d.S, totalOI).toFixed(1)}%</td></tr>`).join('') +
+            '</tbody></table>';
 
         el.composition.style.display = 'block';
     }
@@ -2385,16 +2418,22 @@
                 }
             }
 
-            const lineData = [];
+            // Cena zamknięcia z dnia, na który są dane COT. Gdy giełda wtedy nie
+            // pracowała albo Yahoo ma lukę — ostatnie zamknięcie sprzed tej daty.
+            const closeDays = [];
             for (let i = 0; i < timestamps.length; i++) {
                 if (closes[i] !== null && closes[i] !== undefined) {
-                    const dt = new Date(timestamps[i] * 1000);
-                    const dtStr = dt.toISOString().split('T')[0];
-                    if (validDates.has(dtStr)) {
-                        lineData.push({ time: dtStr, value: closes[i] });
-                    }
+                    closeDays.push({ time: new Date(timestamps[i] * 1000).toISOString().split('T')[0], value: closes[i] });
                 }
             }
+            const lineData = [];
+            let ci = -1;
+            [...validDates].sort().forEach(time => {
+                while (ci + 1 < closeDays.length && closeDays[ci + 1].time <= time) ci++;
+                if (ci >= 0 && Date.parse(time) - Date.parse(closeDays[ci].time) <= 5 * 86400000) {
+                    lineData.push({ time, value: closeDays[ci].value });
+                }
+            });
 
             if (!chartData['external']) chartData['external'] = {};
             chartData['external'][ticker] = lineData;
@@ -2417,6 +2456,7 @@
         // Bez tego wybór żył wyłącznie w klasie `active` na przycisku:
         // przebudowa wykresu i eksport wracały do wartości domyślnej.
         currentRange = btn.dataset.range;
+        store('cot-range', currentRange);
         if (chart) setTimeRange(btn.dataset.range);
     });
 
@@ -2542,7 +2582,7 @@
                 b.classList.add('active');
                 // Update all non-external, non-cross activeSeries to new source
                 activeSeries.forEach(s => {
-                    if (s.rpt !== 'external' && !s.crossCode) s.sourceType = dtype;
+                    if (s.rpt !== 'external' && !s.crossCode && !s.manual) s.sourceType = dtype;
                 });
                 applySimplifiedSelection();
                 renderReportingTable();
@@ -2571,7 +2611,7 @@
             b.onclick = () => {
                 el.reportTypeBtns.forEach(x => x.classList.remove('active'));
                 b.classList.add('active');
-                applySimplifiedSelection(true); // Reset switch field
+                applySimplifiedSelection(); // Reset switch field
             };
         });
     }
@@ -2615,6 +2655,7 @@
     }
     function closeDrawer() {
         el.drawer.classList.remove('open');
+        el.viewSheet.classList.remove('open');
         if (el.globalDrawer) el.globalDrawer.classList.remove('open');
         el.drawerBackdrop.classList.remove('open');
         el.settingsToggle.classList.remove('open');
@@ -3095,104 +3136,6 @@
         });
     }
 
-    // Quick Filters Menu Toggle
-    if (el.qfToggle) {
-        // Na mobile pasek narzędzi jest kontenerem przewijanym (overflow-x),
-        // więc absolutnie pozycjonowane menu byłoby przycięte i wylądowałoby
-        // poza ekranem — `right: 0` liczy się względem szerokości przewijanej
-        // treści, nie widocznej. Dlatego przypinamy je do viewportu.
-        // `top` jest ustawiony inline w HTML, więc wyczyszczenie go zepsułoby
-        // desktop — zapamiętujemy wartość wyjściową i wracamy do niej.
-        const qfTopDefault = el.qfMenu.style.top;
-
-        const anchorQfMenu = () => {
-            if (!isMobile()) {
-                el.qfMenu.style.top = qfTopDefault;
-                return;
-            }
-            const bar = el.qfToggle.closest('.compact-bar');
-            const b = (bar || el.qfToggle).getBoundingClientRect();
-            el.qfMenu.style.top = Math.round(b.bottom + 6) + 'px';
-        };
-
-        el.qfToggle.onclick = (e) => {
-            e.stopPropagation();
-            const isOpen = el.qfMenu.style.display === 'block';
-            el.qfMenu.style.display = isOpen ? 'none' : 'block';
-            if (!isOpen) {
-                buildQuickFiltersMenu();
-                anchorQfMenu();
-            }
-        };
-        window.addEventListener('resize', () => {
-            if (el.qfMenu.style.display === 'block') anchorQfMenu();
-        });
-        document.addEventListener('click', (e) => {
-            if (el.qfMenu && el.qfMenu.style.display === 'block' && !el.qfMenu.contains(e.target) && !el.qfToggle.contains(e.target)) {
-                el.qfMenu.style.display = 'none';
-            }
-        });
-    }
-
-    // Quick Filters Options
-    const quickFiltersMap = {
-        'legacy': {
-            'Tylko Non-Commercial (Duzi)': ['noncomm', '_net_nc'],
-            'Tylko Commercial (Komercyjni)': ['comm_positions', '_net_co'],
-            'Tylko Nonreportable (Drobni)': ['nonrept', '_net_nr']
-        },
-        'disaggregated': {
-            'Producenci i Dealerzy (PMPU)': ['prod_merc', '_net_pm'],
-            'Dealerzy Swap (Swap)': ['swap_positions', '_net_sw'],
-            'Zarządzający Kapitałem (Money)': ['m_money', '_net_mm'],
-            'Inni Raportujący (Other)': ['other_rept', '_net_or'],
-            'Tylko Nonreportable (Drobni)': ['nonrept', '_net_nrd']
-        },
-        'tff': {
-            'Dealer Intermediary': ['dealer_positions', '_net_dl'],
-            'Zarządzający Majątkiem (Asset)': ['asset_mgr', '_net_am'],
-            'Fundusze Lewarowane (Lev)': ['lev_money', '_net_lf'],
-            'Inni Raportujący (Other)': ['other_rept', '_net_or2'],
-            'Tylko Nonreportable (Drobni)': ['nonrept', '_net_nrt']
-        }
-    };
-
-    function buildQuickFiltersMenu() {
-        if (!currentInst) return;
-        const btnLegacyData = el.reportTypeBtns[0].classList.contains('active');
-        let rptType = btnLegacyData ? 'legacy' : 'disaggregated';
-        if (!btnLegacyData && !currentInst.reports.disaggregated && currentInst.reports.tff) {
-            rptType = 'tff';
-        } else if (!btnLegacyData && !currentInst.reports.disaggregated && !currentInst.reports.tff) {
-            rptType = 'legacy'; // Fallback
-        }
-
-        const options = quickFiltersMap[rptType] || {};
-        let html = `<button class="qf-item ${!currentQuickFilterKeys ? 'active' : ''}" data-keys="all">${t('Wszystkie grupy (Reset)')}</button>`;
-        for (const [label, keys] of Object.entries(options)) {
-            const isActive = currentQuickFilterKeys && keys.join(',') === currentQuickFilterKeys.join(',');
-            html += `<button class="qf-item ${isActive ? 'active' : ''}" data-keys="${keys.join(',')}">${t(label)}</button>`;
-        }
-        el.qfOptions.innerHTML = html;
-
-        el.qfOptions.querySelectorAll('.qf-item').forEach(btn => {
-            btn.onclick = (e) => {
-                e.stopPropagation();
-                el.qfMenu.style.display = 'none';
-                applyQuickFilterHover(btn.dataset.keys);
-            };
-        });
-    }
-
-    function applyQuickFilterHover(keysParam) {
-        if (keysParam === 'all') {
-            currentQuickFilterKeys = null;
-        } else {
-            currentQuickFilterKeys = keysParam.split(',');
-        }
-        applySimplifiedSelection();
-    }
-
     // Cross-instrument search
     let crossSelectedInstr = null;
     if (el.crossSearch) {
@@ -3292,7 +3235,7 @@
         if (valueMultiplier === 1) return;
         valueMultiplier = 1;
         el.btnMul1.classList.add('active'); el.btnMulSize.classList.remove('active');
-        rebuildChart(); renderReportingTable(); renderPieCharts();
+        rebuildChart(); renderGroupCards(); renderReportingTable(); renderPieCharts();
     };
     el.btnMulSize.onclick = () => {
         if (!currentInst) return;
@@ -3300,7 +3243,7 @@
         if (valueMultiplier === mul) return;
         valueMultiplier = mul;
         el.btnMulSize.classList.add('active'); el.btnMul1.classList.remove('active');
-        rebuildChart(); renderReportingTable(); renderPieCharts();
+        rebuildChart(); renderGroupCards(); renderReportingTable(); renderPieCharts();
     };
 
     // Period Toggle
@@ -3315,8 +3258,44 @@
 
     // Initial load
     currentRange = '3Y';
-    // Set 3Y as default active
-    el.ranges.forEach(b => b.classList.toggle('active', b.dataset.range === '3Y'));
+    try {
+        const saved = localStorage.getItem('cot-range');
+        if (['1Y', '3Y', '5Y', 'YTD', 'MAX'].includes(saved)) currentRange = saved;
+    } catch (e) { /* zostaje domyślny */ }
+    el.ranges.forEach(b => b.classList.toggle('active', b.dataset.range === currentRange));
+
+    // ── Układ mobilny ──
+    // Rzadziej używane przełączniki trafiają z paska do panelu „Widok", a zakres
+    // czasu nad wykres. Przenosimy te same elementy, więc handlery zostają.
+    const slot = name => el.viewSheet.querySelector(`[data-slot="${name}"]`);
+    const movable = [
+        [$('#report-type-toggle').closest('.cbar-group'), () => slot('report')],
+        [$('#data-type-toggle').closest('.cbar-group'), () => slot('data')],
+        [$('#position-type-toggle').closest('.cbar-group'), () => slot('pos')],
+        [el.yfControl, () => slot('extra')],
+        [el.btnToggleDelta.closest('.cbar-group'), () => slot('extra')],
+        [el.chips, () => slot('series')],
+        [$('.cbar-range').closest('.cbar-group'), () => matchMedia('(orientation: landscape)').matches ? null : $('#range-slot')],
+    ].map(([node, target]) => {
+        const home = document.createComment('miejsce na desktopie');
+        node.before(home);
+        return { node, target, home };
+    });
+    function layoutControls() {
+        const mob = isMobile();
+        movable.forEach(m => {
+            const dst = mob ? m.target() : null;
+            if (dst) { if (m.node.parentNode !== dst) dst.appendChild(m.node); }
+            else if (m.home.nextSibling !== m.node) m.home.after(m.node);
+        });
+        if (!mob && el.viewSheet.classList.contains('open')) closeDrawer();
+    }
+    layoutControls();
+    window.addEventListener('resize', layoutControls);
+    el.viewBtn.onclick = () => { el.viewSheet.classList.add('open'); el.drawerBackdrop.classList.add('open'); };
+    $('#view-sheet-close').onclick = closeDrawer;
+    // iPhone nie ma pełnego ekranu dla stron — nie pokazujemy martwego przycisku
+    if (el.fullscreenBtn && !el.fullscreenContainer.requestFullscreen) el.fullscreenBtn.style.display = 'none';
 
     // Resizers setup
     function setupResizer(resizerId, containerId, minHeight) {

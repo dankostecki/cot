@@ -82,9 +82,13 @@ def clean_int(val: str) -> int:
 
 # ── Pobieranie pliku CSV dla danego roku ─────────────────────────────────────
 def fetch_year(year: int) -> list[dict]:
-    url = f"https://www.ice.com/publicdocs/futures/COTHist{year}.csv"
     print(f"  Pobieranie {year}...", end=" ", flush=True)
-    r = requests.get(url, timeout=60)
+    # W listopadzie 2026 ICE przeniosło bieżący rok do cot_report/automated,
+    # a stary plik przestał być aktualizowany. Starsze lata są tylko pod starym adresem.
+    base = "https://www.ice.com/publicdocs"
+    r = requests.get(f"{base}/cot_report/automated/COTHist{year}.csv", timeout=60)
+    if r.status_code == 404:
+        r = requests.get(f"{base}/futures/COTHist{year}.csv", timeout=60)
     r.raise_for_status()
     # utf-8-sig usuwa BOM (\ufeff) obecny w niektórych plikach ICE (np. 2026)
     content = r.content.decode("utf-8-sig")
